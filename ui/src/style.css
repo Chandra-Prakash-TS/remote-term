@@ -1,0 +1,265 @@
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #2f81f7;
+  --warn: #d29922;
+  --bad: #f85149;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px -apple-system, system-ui, sans-serif;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: var(--app-h, 100dvh);
+  padding-top: env(safe-area-inset-top);
+}
+
+#tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+
+.tab {
+  position: relative;
+  flex-shrink: 0;
+  max-width: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 18px 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+}
+.tab .label, .tab .sub {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tab .label { color: var(--text); font-size: 13px; font-weight: 600; }
+.tab .sub { font-size: 11px; }
+.tab.active { border-color: var(--accent); background: rgb(47 129 247 / 0.12); }
+.tab.add {
+  justify-content: center;
+  align-items: center;
+  min-width: 44px;
+  padding: 0 14px;
+  color: var(--accent);
+  font-size: 22px;
+  font-weight: 400;
+}
+.tab.waiting::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+
+#conn {
+  padding: 6px 12px;
+  background: rgb(248 81 73 / 0.15);
+  color: var(--bad);
+  font-size: 13px;
+}
+#conn:empty { display: none; }
+
+#banner {
+  padding: 6px 12px;
+  background: rgb(210 153 34 / 0.15);
+  color: var(--warn);
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+#screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 4px;
+}
+#term { height: 100%; }
+.unfit #screen { overflow: auto; }
+.unfit #term { height: auto; width: max-content; }
+
+#empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: var(--muted);
+  text-align: center;
+}
+#empty p { margin: 4px 0; }
+code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: Menlo, ui-monospace, monospace;
+}
+
+#keys {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 8px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+#keys button, #compose button {
+  flex-shrink: 0;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: 600 14px -apple-system, system-ui, sans-serif;
+}
+#keys button:active, #compose button:active { background: var(--border); }
+#keys button.on { border-color: var(--accent); color: var(--accent); }
+
+#compose {
+  display: flex;
+  gap: 6px;
+  padding: 0 8px calc(8px + env(safe-area-inset-bottom));
+  background: var(--panel);
+  flex-shrink: 0;
+}
+#line {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px; /* 16px stops iOS from zooming on focus */
+}
+#line:focus { outline: none; border-color: var(--accent); }
+#compose button { background: var(--accent); border-color: var(--accent); }
+
+button.primary {
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: 600 15px -apple-system, system-ui, sans-serif;
+}
+#empty .hint { margin-top: 14px; font-size: 13px; }
+
+#sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  background: rgb(0 0 0 / 0.55);
+}
+#spawn {
+  width: 100%;
+  max-height: 85%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  border-radius: 14px 14px 0 0;
+}
+#spawn h2 { margin: 0 0 4px; font-size: 17px; }
+#spawn label { margin-top: 6px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+#spawn input {
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px Menlo, ui-monospace, monospace;
+}
+#spawn input:focus { outline: none; border-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button {
+  max-width: 100%;
+  height: 34px;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px -apple-system, system-ui, sans-serif;
+}
+.chips button.on { border-color: var(--accent); background: rgb(47 129 247 / 0.15); color: var(--accent); }
+#spawn .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+#cancel {
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: 15px -apple-system, system-ui, sans-serif;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(120px + env(safe-area-inset-bottom));
+  z-index: 20;
+  max-width: calc(100% - 32px);
+  padding: 10px 14px;
+  transform: translateX(-50%);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 14px;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.4);
+}
+#toast.bad { border-color: var(--bad); color: var(--bad); }

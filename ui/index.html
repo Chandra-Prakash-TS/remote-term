@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0d1117" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+    <title>Remote Terminal</title>
+  </head>
+  <body>
+    <div id="app">
+      <header id="tabs"></header>
+      <div id="conn"></div>
+      <div id="banner" hidden></div>
+      <main id="screen">
+        <div id="term"></div>
+        <div id="empty" hidden>
+          <p>No terminals yet.</p>
+          <button type="button" id="empty-new" class="primary">Start a terminal</button>
+          <p class="hint">or run <code>rt claude</code> on your laptop</p>
+        </div>
+      </main>
+      <div id="keys"></div>
+      <form id="compose">
+        <input id="line" placeholder="Type and send…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+    <div id="sheet" hidden>
+      <form id="spawn">
+        <h2>New terminal</h2>
+        <label for="dir">Folder</label>
+        <div id="dirs" class="chips"></div>
+        <input id="dir" placeholder="~/path/to/project" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <label>Run</label>
+        <div id="presets" class="chips">
+          <button type="button" data-cmd="claude">Claude</button>
+          <button type="button" data-cmd="">Shell</button>
+          <button type="button" data-cmd="custom">Custom…</button>
+        </div>
+        <input id="cmd" placeholder="npm run dev" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" hidden />
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button>
+          <button type="submit" class="primary">Start</button>
+        </div>
+      </form>
+    </div>
+    <div id="toast" hidden></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
