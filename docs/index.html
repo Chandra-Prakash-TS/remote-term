@@ -6,45 +6,26 @@
 <title>rt — Terminals in Your Pocket</title>
 <meta name="description" content="rt mirrors the terminals on your Mac to your phone. Watch Claude Code work, answer its prompts and start new sessions from anywhere. Open source, private, over Tailscale." />
 <meta property="og:title" content="rt — your terminal, in your pocket" />
-<meta property="og:description" content="Mirror and control the terminals on your Mac from your phone. Built for Claude Code. Private, over Tailscale." />
+<meta property="og:description" content="Mirror and control the terminals on your Mac from your phone. Built for Claude Code." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Cpath d='M17 22l10 10-10 10' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M33 43h14' stroke='%233b82f6' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0a0a0a;
-    --bg-2: #0f0f10;
-    --card: #111113;
-    --line: #1f1f22;
-    --line-2: #2c2c31;
-    --text: #ededed;
-    --muted: #8f8f96;
-    --faint: #5e5e66;
-    --accent: #3b82f6;
-    --accent-soft: rgb(59 130 246 / 0.12);
-    --ok: #22c55e;
-    --warn: #f5a524;
-    --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
-    --sans: 'Geist', -apple-system, system-ui, sans-serif;
-    --frame: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(59 130 246 / 0.10), transparent 70%), var(--bg-2);
+    --bg: #0a0a0a; --bg-2: #0f0f10; --card: #111113; --line: #1f1f22; --line-2: #2c2c31;
+    --text: #ededed; --muted: #8f8f96; --faint: #5e5e66;
+    --accent: #3b82f6; --accent-soft: rgb(59 130 246 / .12); --ok: #22c55e; --warn: #f5a524; --bad: #ef4444;
+    --mono: 'Geist Mono', ui-monospace, Menlo, monospace; --sans: 'Geist', -apple-system, system-ui, sans-serif;
+    --frame: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(59 130 246 / .10), transparent 70%), var(--bg-2);
     color-scheme: dark;
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: #ffffff;
-      --bg-2: #fafafa;
-      --card: #ffffff;
-      --line: #ebebeb;
-      --line-2: #dcdcdf;
-      --text: #171717;
-      --muted: #6b6b73;
-      --faint: #a0a0a8;
-      --accent: #2563eb;
-      --accent-soft: rgb(37 99 235 / 0.08);
-      --ok: #16a34a;
-      --warn: #d97706;
-      --frame: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(37 99 235 / 0.07), transparent 70%), #f6f6f7;
+      --bg: #fff; --bg-2: #fafafa; --card: #fff; --line: #ebebeb; --line-2: #dcdcdf;
+      --text: #171717; --muted: #6b6b73; --faint: #a0a0a8;
+      --accent: #2563eb; --accent-soft: rgb(37 99 235 / .08); --ok: #16a34a; --warn: #d97706; --bad: #dc2626;
+      --frame: radial-gradient(ellipse 70% 60% at 50% 0%, rgb(37 99 235 / .07), transparent 70%), #f5f5f6;
       color-scheme: light;
     }
   }
@@ -55,100 +36,116 @@
   main, footer { overflow-x: clip; }
   ::selection { background: var(--accent); color: #fff; }
 
-  /* ---------- layout: framed column with hairlines ---------- */
-  .col { max-width: 1120px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); position: relative; }
+  .col { max-width: 1160px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
   .band { border-top: 1px solid var(--line); position: relative; }
   .band::before, .band::after { content: '+'; position: absolute; top: -11px; font: 300 18px/1 var(--mono); color: var(--line-2); z-index: 2; }
   .band::before { left: -6px; } .band::after { right: -6px; }
-  .pad { padding: 88px clamp(20px, 5vw, 64px); }
 
-  /* ---------- nav ---------- */
   nav { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-  .nav-in { max-width: 1120px; margin: 0 auto; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 3vw, 28px); }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
+  .nav-in { max-width: 1160px; margin: 0 auto; height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 3vw, 28px); }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
   .logo { width: 24px; height: 24px; }
   .nav-links { display: flex; gap: 2px; align-items: center; }
-  .nav-links a { padding: 6px 11px; border-radius: 7px; color: var(--muted); font-size: 14px; transition: color .15s, background .15s; }
+  .nav-links a { padding: 6px 11px; border-radius: 7px; color: var(--muted); font-size: 14px; }
   .nav-links a:hover { color: var(--text); background: var(--accent-soft); }
   .nav-links .gh { margin-left: 8px; color: var(--text); border: 1px solid var(--line-2); display: inline-flex; gap: 7px; align-items: center; }
   .nav-links .gh svg { width: 15px; height: 15px; }
 
-  /* ---------- type ---------- */
-  .label { display: inline-flex; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--muted); letter-spacing: .02em; }
-  .label b { color: var(--accent); font-weight: 500; }
-  h1 { margin: 18px 0 18px; font-size: clamp(40px, 6.6vw, 76px); line-height: 1.02; letter-spacing: -0.055em; font-weight: 600; }
-  h1 .dim { color: var(--faint); }
-  h2 { margin: 12px 0 12px; font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; letter-spacing: -0.045em; font-weight: 600; }
-  .lead { color: var(--muted); font-size: clamp(16px, 1.6vw, 18px); max-width: 600px; margin: 0; }
-  .center { text-align: center; } .center .lead { margin: 0 auto; }
-  code.k { font: 13px var(--mono); padding: 1px 6px; border-radius: 5px; background: var(--accent-soft); color: var(--text); }
+  /* ---------- section head (the only text) ---------- */
+  .chapter { padding: 84px clamp(16px, 4vw, 48px) 88px; }
+  .head { display: flex; align-items: baseline; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  .head .n { font: 500 12px var(--mono); color: var(--accent); }
+  .head h2 { margin: 0; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.045em; font-weight: 600; }
+  .head p { margin: 0; color: var(--muted); font-size: 15px; flex-basis: 100%; padding-left: 34px; }
 
   /* ---------- hero ---------- */
-  .hero { text-align: center; padding-top: clamp(72px, 11vh, 120px); padding-bottom: 56px; }
+  .hero { text-align: center; padding-top: clamp(64px, 10vh, 104px); }
   .tag { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line-2); color: var(--muted); font-size: 13px; }
   .tag i { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgb(34 197 94 / .18); }
-  .cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 30px; }
-  .btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 9px; font: 500 14.5px var(--sans); border: 1px solid var(--line-2); color: var(--text); background: transparent; cursor: pointer; transition: background .15s, transform .15s; }
+  h1 { margin: 18px 0 14px; font-size: clamp(40px, 6.6vw, 78px); line-height: 1.02; letter-spacing: -0.055em; font-weight: 600; padding: 0 16px; }
+  h1 .dim { color: var(--faint); }
+  .sub { color: var(--muted); font-size: clamp(15px, 1.6vw, 18px); margin: 0 auto; padding: 0 20px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; padding: 0 16px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 9px; font: 500 14.5px var(--sans); border: 1px solid var(--line-2); color: var(--text); background: transparent; cursor: pointer; }
   .btn:hover { background: var(--accent-soft); }
   .btn.solid { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .btn.solid:hover { opacity: .9; background: var(--text); }
   .btn svg { width: 16px; height: 16px; }
-  .cmd { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; min-width: 0; margin-top: 18px; height: 42px; padding: 0 6px 0 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg-2); font: 13px var(--mono); color: var(--muted); }
-  .cmd code { overflow-x: auto; white-space: nowrap; scrollbar-width: none; color: var(--text); flex: 1; text-align: left; }
+  .cmd { display: inline-flex; align-items: center; gap: 12px; max-width: calc(100% - 32px); min-width: 0; margin-top: 16px; height: 42px; padding: 0 6px 0 14px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg-2); font: 13px var(--mono); }
+  .cmd code { overflow-x: auto; white-space: nowrap; scrollbar-width: none; flex: 1; text-align: left; }
   .cmd .p { color: var(--faint); user-select: none; }
   .copy { flex-shrink: 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
   .copy:hover { color: var(--text); background: var(--accent-soft); }
   .copy svg { width: 15px; height: 15px; }
   .copy.done { color: var(--ok); }
 
-  /* product shot */
-  .shot { margin: 56px clamp(12px, 3vw, 28px) 0; border: 1px solid var(--line); border-radius: 16px; background: var(--frame); overflow: hidden; position: relative; }
-  .shot::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 48px 48px; opacity: .5; -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, #000, transparent 75%); mask-image: radial-gradient(ellipse 70% 70% at 50% 40%, #000, transparent 75%); pointer-events: none; }
-  .scene { position: relative; height: calc(720px * var(--s, .9)); perspective: 2000px; perspective-origin: 50% 0; }
-  .stage { position: absolute; left: 50%; top: calc(36px * var(--s, .9)); width: 1160px; height: 700px; text-align: left; transform-origin: 50% 0; transform-style: preserve-3d; transform: translateX(-50%) scale(var(--s, .9)) rotateX(var(--rx, 8deg)); }
+  /* ---------- shared panel ---------- */
+  .panel { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--frame); padding: clamp(22px, 4vw, 52px) clamp(14px, 3vw, 44px); min-height: 460px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .panel::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 44px 44px; opacity: .45; -webkit-mask-image: radial-gradient(ellipse 65% 70% at 50% 45%, #000, transparent 78%); mask-image: radial-gradient(ellipse 65% 70% at 50% 45%, #000, transparent 78%); pointer-events: none; }
+  .panel > * { position: relative; z-index: 1; }
+  .split { display: flex; align-items: center; justify-content: center; width: 100%; }
 
-  /* MacBook */
+  /* dark device primitives (devices stay dark in both themes) */
+  .mt { width: min(460px, 100%); min-width: 0; border-radius: 12px; background: #0c0d10; box-shadow: 0 0 0 1px rgb(255 255 255 / .09), 0 30px 60px -24px rgb(0 0 0 / .55); overflow: hidden; color: #ececec; font: 12.5px/1.7 var(--mono); text-align: left; }
+  .mt-bar { height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #17191f; border-bottom: 1px solid rgb(255 255 255 / .06); }
+  .mt-bar .t { flex: 1; text-align: center; color: #8f8f96; font: 500 11px -apple-system, var(--sans); margin-right: 46px; white-space: nowrap; overflow: hidden; }
+  .lights { display: inline-flex; gap: 6px; } .lights i { width: 10px; height: 10px; border-radius: 50%; } .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+  .mt-body { padding: 14px 16px; min-height: 230px; }
+  .ln { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+  .g { color: #4ade80; } .dim { color: #8f8f96; } .or { color: #e3a46f; font-weight: 600; } .bl { color: #8ab4ff; } .am { color: #f5a524; }
+  .cur { display: inline-block; width: .55em; height: 1.05em; vertical-align: -0.15em; background: #ececec; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @keyframes popIn { from { opacity: 0; transform: translateY(4px); } }
+  .mp { position: relative; flex-shrink: 0; width: 224px; height: 456px; padding: 9px; border-radius: 42px; background: #0c0c0e; box-shadow: 0 0 0 2px #7d8088, 0 0 0 3.5px #34363b, 0 0 0 5px #8c8f96, 0 30px 60px -22px rgb(0 0 0 / .55); text-align: left; }
+  .mp-s { position: relative; height: 100%; border-radius: 34px; overflow: hidden; background: #0b0c10; color: #ececec; display: flex; flex-direction: column; font-family: -apple-system, var(--sans); }
+  .mp-s::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgb(255 255 255 / .08), transparent 38%); }
+  .isl { position: absolute; top: 9px; left: 50%; width: 74px; height: 22px; margin-left: -37px; border-radius: 20px; background: #000; z-index: 6; }
+  .stat { height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px 20px 0 24px; font: 600 11.5px -apple-system, var(--sans); }
+  .stat .bat { width: 22px; height: 10px; border-radius: 3px; border: 1.5px solid rgb(255 255 255 / .55); position: relative; }
+  .stat .bat::after { content: ''; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: #fff; border-radius: 1px; }
+  .hb { position: absolute; bottom: 6px; left: 50%; width: 80px; height: 4px; margin-left: -40px; border-radius: 3px; background: rgb(255 255 255 / .5); z-index: 6; }
+  .finger { position: absolute; z-index: 8; left: 50%; top: 70%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgb(255 255 255 / .28); border: 2px solid rgb(255 255 255 / .85); box-shadow: 0 4px 14px rgb(0 0 0 / .4); opacity: 0; transition: left .55s cubic-bezier(.3,.7,.2,1), top .55s cubic-bezier(.3,.7,.2,1), opacity .25s, transform .12s; pointer-events: none; }
+  .finger.on { opacity: 1; }
+  .finger.press { transform: scale(.78); background: rgb(255 255 255 / .5); }
+
+  /* travelling wire between devices */
+  .w2 { position: relative; flex: 0 0 110px; height: 30px; align-self: center; }
+  .w2::before { content: ''; position: absolute; left: 6px; right: 6px; top: 50%; border-top: 1.5px dashed var(--line-2); }
+  .w2 .tv { position: absolute; top: 50%; left: 6px; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; opacity: 0; }
+  .w2 .tv.fwd { animation: tf .7s cubic-bezier(.5,0,.5,1) forwards; }
+  .w2 .tv.back { animation: tb .7s cubic-bezier(.5,0,.5,1) forwards; }
+  @keyframes tf { 0% { left: 6px; opacity: 1; } 90% { opacity: 1; } 100% { left: calc(100% - 6px); opacity: 0; } }
+  @keyframes tb { 0% { left: calc(100% - 6px); opacity: 1; } 90% { opacity: 1; } 100% { left: 6px; opacity: 0; } }
+  .tv.blue { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent); }
+  .tv.amber { background: #f5a524; box-shadow: 0 0 0 4px rgb(245 165 36 / .2), 0 0 14px #f5a524; }
+  .tv.green { background: #22c55e; box-shadow: 0 0 0 4px rgb(34 197 94 / .2), 0 0 14px #22c55e; }
+
+  /* ---------- hero product shot ---------- */
+  .shot { margin: 48px clamp(12px, 3vw, 28px) 0; padding: 0; min-height: 0; }
+  .scene { position: relative; width: 100%; height: calc(720px * var(--s, .9)); perspective: 2000px; perspective-origin: 50% 0; }
+  .stage { position: absolute; left: 50%; top: calc(36px * var(--s, .9)); width: 1160px; height: 700px; text-align: left; transform-origin: 50% 0; transform-style: preserve-3d; transform: translateX(-50%) scale(var(--s, .9)) rotateX(var(--rx, 8deg)); }
   .mac { position: absolute; left: 20px; top: 20px; width: 820px; }
   .mac-lid { position: relative; margin: 0 auto; width: 760px; height: 486px; padding: 13px 13px 22px; border-radius: 24px 24px 6px 6px; background: linear-gradient(180deg, #16171a, #0b0b0d); box-shadow: inset 0 0 0 1.5px #45484e, inset 0 0 0 3px #0b0b0d, 0 0 0 1px #26282c, 0 40px 80px -30px rgb(0 0 0 / .55); }
   .mac-notch { position: absolute; top: 13px; left: 50%; width: 120px; height: 18px; transform: translateX(-50%); background: #0b0b0d; border-radius: 0 0 10px 10px; z-index: 3; }
-  .mac-notch::after { content: ''; position: absolute; top: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3a4a6a, #0a0d14 70%); }
   .mac-screen { position: relative; height: 100%; border-radius: 9px; overflow: hidden; background: radial-gradient(ellipse 120% 90% at 20% 0%, #1b2f5c 0%, #0c1530 38%, #05080f 78%), #05080f; }
-  .mac-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / .08) 0%, rgb(255 255 255 / .02) 28%, transparent 40%); }
+  .mac-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / .08), rgb(255 255 255 / .02) 28%, transparent 40%); }
   .menubar { height: 22px; display: flex; align-items: center; gap: 16px; padding: 0 14px; background: rgb(10 14 24 / .55); color: rgb(255 255 255 / .85); font: 500 11px -apple-system, var(--sans); }
   .menubar .sp { flex: 1; }
   .win { position: absolute; left: 34px; right: 34px; top: 40px; bottom: 26px; border-radius: 11px; overflow: hidden; background: rgb(12 13 16 / .97); box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 24px 60px rgb(0 0 0 / .55); display: flex; flex-direction: column; }
-  .titlebar { height: 34px; flex-shrink: 0; display: flex; align-items: center; padding: 0 12px; background: #17191f; border-bottom: 1px solid rgb(255 255 255 / .06); }
-  .lights i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; }
-  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
-  .wtitle { flex: 1; text-align: center; color: #8f8f96; font: 500 11.5px -apple-system, var(--sans); margin-right: 52px; }
+  .win .mt-bar { height: 34px; }
   .live { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 99px; background: rgb(34 197 94 / .12); border: 1px solid rgb(34 197 94 / .3); color: #b7f5cc; font: 500 10px var(--mono); white-space: nowrap; }
   .live b { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; animation: pulse 1.6s infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
   .term { flex: 1; padding: 14px 18px; font: 13px/1.62 var(--mono); color: #ececec; overflow: hidden; }
-  .term .l, .pterm .l { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
-  .c-green { color: #4ade80; } .c-dim { color: #8f8f96; } .c-orange { color: #e3a46f; font-weight: 600; } .c-blue { color: #8ab4ff; }
-  .cur { display: inline-block; width: .55em; height: 1.05em; vertical-align: -0.15em; background: #ececec; animation: blink 1s steps(1) infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
   .ask { margin: 8px 0 4px; padding: 9px 14px; border: 1px solid rgb(245 165 36 / .55); border-radius: 9px; background: rgb(245 165 36 / .05); animation: popIn .3s ease; }
-  .ask .q { color: #f5a524; font-weight: 600; }
-  .ask .o { color: #a8a8b0; white-space: pre; } .ask .o.sel { color: #8ab4ff; font-weight: 600; }
-  .approved-line { margin-top: 6px; color: #4ade80; font-weight: 600; animation: popIn .3s ease; }
-  @keyframes popIn { from { opacity: 0; transform: translateY(3px); } }
-  .mac-base { position: relative; height: 22px; border-radius: 3px 3px 22px 22px / 3px 3px 14px 14px; background: linear-gradient(180deg, #f1f2f4 0%, #c9ccd1 30%, #a5a8ae 70%, #7d8086 100%); box-shadow: inset 0 1px 0 #fff, 0 20px 30px -14px rgb(0 0 0 / .6); }
+  .ask .q { color: #f5a524; font-weight: 600; } .ask .o { color: #a8a8b0; white-space: pre; } .ask .o.sel { color: #8ab4ff; font-weight: 600; }
+  .mac-base { position: relative; height: 22px; border-radius: 3px 3px 22px 22px / 3px 3px 14px 14px; background: linear-gradient(180deg, #f1f2f4, #c9ccd1 30%, #a5a8ae 70%, #7d8086); box-shadow: inset 0 1px 0 #fff, 0 20px 30px -14px rgb(0 0 0 / .6); }
   .mac-base::before { content: ''; position: absolute; top: 0; left: 50%; width: 132px; height: 9px; transform: translateX(-50%); border-radius: 0 0 10px 10px; background: linear-gradient(180deg, #9a9da3, #c8cbd0); }
-
-  /* iPhone */
   .iphone { position: absolute; left: 872px; top: 110px; width: 262px; height: 540px; padding: 11px; border-radius: 52px; background: #0c0c0e; box-shadow: 0 0 0 2px #7d8088, 0 0 0 3.5px #34363b, 0 0 0 5px #8c8f96, -24px 40px 70px -24px rgb(0 0 0 / .6); transform: translateZ(60px) rotateY(-10deg); }
-  .iphone .side { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #5b5e65, #9a9da4); }
-  .iphone .s1 { left: -7px; top: 104px; height: 28px; } .iphone .s2 { left: -7px; top: 150px; height: 52px; } .iphone .s3 { left: -7px; top: 212px; height: 52px; } .iphone .s4 { right: -7px; top: 168px; height: 82px; }
-  .ph { position: relative; height: 100%; border-radius: 42px; overflow: hidden; background: #0b0c10; display: flex; flex-direction: column; font-family: -apple-system, var(--sans); }
-  .ph::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgb(255 255 255 / .09) 0%, rgb(255 255 255 / .02) 30%, transparent 42%); }
-  .island { position: absolute; top: 10px; left: 50%; width: 86px; height: 25px; transform: translateX(-50%); border-radius: 20px; background: #000; z-index: 4; }
-  .status { height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 6px 24px 0 28px; color: #fff; font: 600 12.5px -apple-system, var(--sans); }
-  .status svg { height: 11px; }
+  .iphone .mp-s { border-radius: 42px; }
+  .iphone .isl { top: 10px; width: 86px; height: 25px; margin-left: -43px; }
   .ptabs { display: flex; gap: 5px; padding: 6px 9px 8px; border-bottom: 1px solid #1d1f26; }
   .ptab { position: relative; flex: 1; min-width: 0; padding: 5px 7px; border-radius: 8px; border: 1px solid #262a35; }
-  .ptab b { display: block; font: 600 10.5px var(--mono); color: #ececec; }
+  .ptab b { display: block; font: 600 10.5px var(--mono); }
   .ptab span { display: block; font: 400 8.5px var(--mono); color: #8f8f96; white-space: nowrap; overflow: hidden; }
   .ptab.on { border-color: #3b82f6; background: rgb(59 130 246 / .16); }
   .ptab .wd { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #f5a524; display: none; }
@@ -156,160 +153,195 @@
   .padd { width: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid #3b82f6; color: #3b82f6; font-size: 17px; }
   .pbanner { display: none; padding: 6px 10px; background: rgb(245 165 36 / .14); color: #f5a524; font: 600 9.5px var(--mono); }
   .waiting .pbanner { display: block; }
-  .pterm { flex: 1; padding: 8px 10px; font: 9.6px/1.6 var(--mono); color: #ececec; overflow: hidden; }
+  .pterm { flex: 1; padding: 8px 10px; font: 9.6px/1.6 var(--mono); overflow: hidden; }
   .pterm .ask { padding: 6px 8px; margin: 5px 0 2px; border-radius: 7px; }
   .keys { display: flex; gap: 4px; padding: 7px 8px; background: #12141a; border-top: 1px solid #1d1f26; }
-  .key { position: relative; flex: 1; height: 25px; display: grid; place-items: center; border-radius: 6px; border: 1px solid #262a35; background: #0b0c10; color: #ececec; font: 600 9.5px -apple-system, var(--sans); }
+  .key { position: relative; flex: 1; height: 25px; display: grid; place-items: center; border-radius: 6px; border: 1px solid #262a35; background: #0b0c10; font: 600 9.5px -apple-system, var(--sans); transition: background .15s, box-shadow .2s; }
   .key.hot { border-color: #3b82f6; background: rgb(59 130 246 / .25); box-shadow: 0 0 12px rgb(59 130 246 / .5); }
   .key.tap { background: #3b82f6; }
-  .ripple { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid #9cc0ff; opacity: 0; pointer-events: none; }
-  .ripple.go { animation: ripple .8s ease-out; }
-  @keyframes ripple { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(9); } }
   .compose { display: flex; gap: 5px; padding: 0 8px 20px; background: #12141a; }
   .compose .in { flex: 1; height: 26px; border-radius: 7px; border: 1px solid #262a35; color: #5e5e66; font-size: 9.5px; display: flex; align-items: center; padding: 0 8px; }
   .compose .send { height: 26px; padding: 0 10px; border-radius: 7px; background: #3b82f6; color: #fff; font: 600 9.5px -apple-system, var(--sans); display: grid; place-items: center; }
-  .homebar { position: absolute; bottom: 7px; left: 50%; width: 92px; height: 4px; margin-left: -46px; border-radius: 3px; background: rgb(255 255 255 / .55); z-index: 4; }
   .link { position: absolute; left: 0; top: 0; width: 1160px; height: 700px; overflow: visible; transform: translateZ(30px); pointer-events: none; }
-  .link path { fill: none; }
-  .link .rail { stroke: var(--wire, #3b82f6); stroke-opacity: .5; stroke-width: 1.5; stroke-dasharray: 2 6; transition: stroke .4s; }
-  .link circle.o { fill: var(--wire, #3b82f6); }
-  .link circle.i { fill: #22c55e; }
+  .link path { fill: none; stroke: var(--wire, #3b82f6); stroke-opacity: .5; stroke-width: 1.5; stroke-dasharray: 2 6; }
+  .link circle.o { fill: var(--wire, #3b82f6); } .link circle.i { fill: #22c55e; }
 
-  .works { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; padding: 26px 20px; color: var(--faint); font: 500 13px var(--mono); }
-  .works span { display: inline-flex; align-items: center; gap: 8px; }
-  .works span::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--line-2); }
+  /* ---------- 1. prefix ---------- */
+  .tabs-list { list-style: none; margin: 0; padding: 0 10px; display: grid; gap: 7px; }
+  .large-t { padding: 4px 16px 10px; font: 700 21px -apple-system, var(--sans); letter-spacing: -0.02em; }
+  .tabs-list li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: #15171d; border: 1px solid #23262f; animation: slideIn .45s cubic-bezier(.2,.8,.2,1); }
+  .tabs-list li .ic { width: 30px; height: 30px; flex-shrink: 0; display: grid; place-items: center; border-radius: 8px; background: rgb(59 130 246 / .16); color: #8ab4ff; font: 600 11px var(--mono); }
+  .tabs-list li b { display: block; font: 600 12.5px var(--mono); }
+  .tabs-list li small { display: block; font: 400 10px var(--mono); color: #8f8f96; }
+  .tabs-list li i { margin-left: auto; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / .18); }
+  .tabs-list li.empty { background: transparent; border-style: dashed; color: #5e5e66; font-size: 11px; justify-content: center; animation: none; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(-24px) scale(.96); } }
 
-  /* ---------- 3-up ---------- */
-  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .three > div { padding: 40px clamp(20px, 3vw, 36px); border-right: 1px solid var(--line); }
-  .three > div:last-child { border-right: 0; }
-  .ico { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 9px; color: var(--text); margin-bottom: 18px; }
-  .ico svg { width: 18px; height: 18px; }
-  .three h3 { margin: 0 0 6px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
-  .three p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  /* ---------- 2. pipeline ---------- */
+  .pipe { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 1000px; }
+  .pn { flex: 0 0 118px; min-width: 0; text-align: center; }
+  .pn .box { width: 92px; height: 92px; margin: 0 auto; display: grid; place-items: center; border-radius: 22px; background: var(--card); border: 1px solid var(--line-2); box-shadow: 0 10px 30px -14px rgb(0 0 0 / .35); position: relative; }
+  .pn .box svg { width: 38px; height: 38px; color: var(--text); }
+  .pn .box .glyph { font: 600 26px var(--mono); }
+  .pn.hi .box { border-color: color-mix(in srgb, var(--accent) 65%, var(--line-2)); box-shadow: 0 0 0 6px var(--accent-soft), 0 10px 30px -14px rgb(0 0 0 / .35); }
+  .pn.hi .box::after { content: ''; position: absolute; inset: -12px; border-radius: 30px; border: 1px solid var(--accent); opacity: 0; animation: halo 2.4s ease-out infinite; }
+  @keyframes halo { 0% { opacity: .6; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.15); } }
+  .pn b { display: block; margin-top: 14px; font-size: 15px; font-weight: 600; }
+  .pn small { display: block; font: 11px var(--mono); color: var(--muted); }
+  .pw { position: relative; flex: 1 1 190px; min-width: 70px; height: 92px; align-self: flex-start; }
+  .pw::before { content: ''; position: absolute; left: 0; right: 0; top: 46px; border-top: 1.5px dashed var(--line-2); }
+  .pw .wl { position: absolute; left: 50%; top: 82px; transform: translateX(-50%); font: 500 10.5px var(--mono); color: var(--faint); white-space: nowrap; }
+  .pkt { position: absolute; top: 46px; left: 0; transform: translate(-50%, -50%); padding: 2px 7px; border-radius: 6px; font: 500 10.5px var(--mono); white-space: nowrap; animation: px 3.6s linear infinite; }
+  .pkt.f { top: 32px; background: var(--accent); color: #fff; }
+  .pkt.b { top: 60px; background: #22c55e; color: #052e14; animation-direction: reverse; }
+  @keyframes px { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @keyframes py { 0% { top: 16%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 84%; opacity: 0; } }
+  .legend { display: flex; gap: 22px; justify-content: center; margin-top: 40px; font: 12px var(--mono); color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 18px; height: 10px; border-radius: 3px; }
 
-  /* ---------- diagrams ---------- */
-  .diagram { margin-top: 48px; padding: clamp(20px, 3vw, 36px); border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); }
-  .flow { display: flex; align-items: stretch; }
-  .node { flex: 1; min-width: 0; padding: 16px 16px 18px; border: 1px solid var(--line-2); border-radius: 11px; background: var(--card); position: relative; }
-  .node.hi { border-color: color-mix(in srgb, var(--accent) 60%, var(--line-2)); box-shadow: 0 0 0 4px var(--accent-soft); }
-  .node .where { font: 500 10.5px var(--mono); color: var(--faint); text-transform: uppercase; letter-spacing: .08em; }
-  .node h4 { margin: 8px 0 6px; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
-  .node h4 svg { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
-  .node p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-  .node .mono { margin-top: 10px; padding: 7px 9px; border-radius: 7px; background: var(--bg-2); border: 1px solid var(--line); font: 11.5px var(--mono); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .node .mono .g { color: var(--ok); }
-  .wire { position: relative; flex: 0 0 76px; align-self: center; height: 44px; }
-  .wire::before { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; border-top: 1px dashed var(--line-2); }
-  .wire .dot { position: absolute; top: 50%; left: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); animation: wx 2s linear infinite; }
-  .wire .dot.back { background: var(--ok); box-shadow: 0 0 0 3px rgb(34 197 94 / .15); animation-direction: reverse; animation-delay: -1s; }
-  .wire .lbl { position: absolute; left: 50%; bottom: calc(50% + 8px); transform: translateX(-50%); font: 500 10.5px var(--mono); color: var(--muted); white-space: nowrap; }
-  @keyframes wx { from { left: 4px; } to { left: calc(100% - 4px); } }
-  @keyframes wy { from { top: 4px; } to { top: calc(100% - 4px); } }
-  .notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 36px; }
-  .notes div { font-size: 14px; color: var(--muted); }
-  .notes b { display: block; color: var(--text); font-weight: 600; margin-bottom: 4px; font-size: 14.5px; }
-  .notes .n { font: 500 12px var(--mono); color: var(--accent); margin-bottom: 8px; display: block; }
+  /* ---------- 3. ask ---------- */
+  .lp-box { display: none; margin: 8px 0 2px; padding: 8px 12px; border: 1px solid rgb(245 165 36 / .6); border-radius: 9px; background: rgb(245 165 36 / .06); animation: popIn .3s ease; }
+  .s-ask.st-ask .lp-box { display: block; } .s-ask.done .lp-box { display: none; }
+  .lp-ok { display: none; animation: popIn .3s ease; } .s-ask.done .lp-ok { display: block; }
+  .ph-tabs { display: flex; gap: 5px; padding: 4px 9px 8px; border-bottom: 1px solid #1d1f26; }
+  .ph-tab { position: relative; flex: 1; padding: 5px 7px; border-radius: 8px; border: 1px solid #262a35; font: 600 10px var(--mono); }
+  .ph-tab.on { border-color: #3b82f6; background: rgb(59 130 246 / .16); }
+  .ph-tab .wd { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: #f5a524; display: none; }
+  .s-ask.alert:not(.done) .ph-tab.on .wd { display: block; }
+  .ph-banner { display: none; padding: 7px 10px; background: rgb(245 165 36 / .15); color: #f5a524; font: 600 10px var(--mono); }
+  .s-ask.alert:not(.done) .ph-banner { display: block; animation: popIn .3s ease; }
+  .ph-term { flex: 1; padding: 9px 10px; font: 9.8px/1.6 var(--mono); }
+  .ph-box { display: none; margin-top: 6px; padding: 7px 9px; border: 1px solid rgb(245 165 36 / .6); border-radius: 8px; background: rgb(245 165 36 / .06); }
+  .s-ask.alert:not(.done) .ph-box { display: block; animation: popIn .3s ease; }
+  .ph-ok { display: none; } .s-ask.done .ph-ok { display: block; animation: popIn .3s ease; }
+  .s-ask.alert .mp { animation: shake .55s ease; }
+  @keyframes shake { 15%, 55% { transform: translateX(-5px) rotate(-1.2deg); } 35%, 75% { transform: translateX(5px) rotate(1.2deg); } }
+  .prog { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 620px; margin-top: 44px; }
+  .prog .rail { position: absolute; left: 12.5%; right: 12.5%; top: 17px; height: 2px; background: var(--line-2); border-radius: 2px; }
+  .prog .rail i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); border-radius: 2px; transition: width .5s ease; }
+  .pi { text-align: center; font: 500 12px var(--mono); color: var(--faint); transition: color .3s; position: relative; }
+  .pi .c { width: 36px; height: 36px; margin: 0 auto 8px; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 1px solid var(--line-2); font-size: 15px; transition: all .3s; }
+  .pi.on { color: var(--text); }
+  .pi.on .c { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
 
-  /* sequence diagram */
-  .seq-wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; align-items: start; }
-  .seq { position: relative; }
-  .lanes, .seq-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .lane { text-align: center; }
-  .lane span { display: inline-block; padding: 6px 10px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--card); font: 500 12px var(--mono); white-space: nowrap; }
-  .seq-body { position: relative; margin-top: 10px; }
-  .life { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--line-2); }
-  .seq-row { position: relative; height: 54px; }
-  .arrow { position: absolute; top: 50%; height: 0; border-top: 1.5px solid var(--line-2); transform: scaleX(0); transition: transform .5s cubic-bezier(.2,.7,.2,1), border-color .3s; }
-  .arrow.rtl { transform-origin: right; } .arrow.ltr { transform-origin: left; }
-  .arrow::after { content: ''; position: absolute; top: -5px; width: 0; height: 0; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
-  .arrow.ltr::after { right: -1px; border-left: 7px solid var(--line-2); }
-  .arrow.rtl::after { left: -1px; border-right: 7px solid var(--line-2); }
-  .arrow .al { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); font: 500 11px var(--mono); color: var(--muted); white-space: nowrap; padding: 0 6px; background: var(--bg-2); }
-  .arrow .num { position: absolute; top: -9px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 1px solid var(--line-2); font: 600 10px var(--mono); color: var(--muted); }
-  .arrow.ltr .num { left: -9px; } .arrow.rtl .num { right: -9px; }
-  .seq-row.shown .arrow { transform: scaleX(1); }
-  .seq-row.now .arrow { border-color: var(--accent); }
-  .seq-row.now .arrow.ltr::after { border-left-color: var(--accent); }
-  .seq-row.now .arrow.rtl::after { border-right-color: var(--accent); }
-  .seq-row.now .arrow .al { color: var(--text); }
-  .seq-row.now .arrow .num { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .seq-row.warn.now .arrow { border-color: var(--warn); }
-  .seq-row.warn.now .arrow.ltr::after { border-left-color: var(--warn); }
-  .seq-row.warn.now .arrow .num { background: var(--warn); border-color: var(--warn); }
-  .steps-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-  .steps-list li { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 10px 12px; border-radius: 9px; color: var(--muted); font-size: 14px; transition: background .3s, color .3s; cursor: pointer; }
-  .steps-list li .sn { font: 600 12px var(--mono); color: var(--faint); padding-top: 1px; }
-  .steps-list li.now { background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
-  .steps-list li.now .sn { color: var(--accent); }
+  /* ---------- 4. spawn ---------- */
+  .sp-tabs { display: flex; gap: 5px; padding: 4px 9px 8px; border-bottom: 1px solid #1d1f26; }
+  .sp-tab { flex: 1; padding: 5px 7px; border-radius: 8px; border: 1px solid #262a35; font: 600 10px var(--mono); animation: popIn .35s; }
+  .sp-tab.on { border-color: #3b82f6; background: rgb(59 130 246 / .16); }
+  .sp-plus { width: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid #3b82f6; color: #3b82f6; font-size: 17px; }
+  .sp-body { flex: 1; padding: 10px; font: 9.8px/1.6 var(--mono); color: #8f8f96; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 12px 26px; border-radius: 18px 18px 0 0; background: #181a21; border-top: 1px solid #2a2d37; transform: translateY(105%); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .sheet.up { transform: none; }
+  .sheet h5 { margin: 0 0 10px; font: 700 13px -apple-system, var(--sans); }
+  .sheet .lb { font: 600 8.5px var(--mono); color: #8f8f96; letter-spacing: .06em; margin: 8px 0 5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { padding: 4px 9px; border-radius: 99px; border: 1px solid #2c3040; font: 500 10px var(--mono); color: #d4d4d8; transition: all .2s; }
+  .chip.sel { border-color: #3b82f6; background: rgb(59 130 246 / .2); color: #b9d3ff; }
+  .sheet .go { margin-top: 12px; height: 30px; border-radius: 8px; background: #3b82f6; color: #fff; display: grid; place-items: center; font: 600 11px -apple-system, var(--sans); transition: transform .12s; }
+  .sheet .go.press { transform: scale(.96); }
+  .it-tabs { display: flex; gap: 2px; padding: 6px 8px 0; background: #121318; border-bottom: 1px solid rgb(255 255 255 / .06); }
+  .it-tab { padding: 6px 12px; border-radius: 7px 7px 0 0; font: 500 10.5px -apple-system, var(--sans); color: #8f8f96; white-space: nowrap; }
+  .it-tab.on { background: #0c0d10; color: #ececec; }
+  .it-tab.new { animation: tabIn .45s cubic-bezier(.2,.8,.2,1); }
+  @keyframes tabIn { from { opacity: 0; transform: translateY(8px); } }
 
-  /* security rings */
-  .sec-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-  .ring { position: relative; border: 1px solid var(--line-2); border-radius: 18px; padding: 34px 18px 18px; background: color-mix(in srgb, var(--accent) 3%, transparent); }
-  .ring > .rl { position: absolute; top: 9px; left: 16px; font: 500 11px var(--mono); color: var(--muted); }
-  .ring > .rl b { color: var(--accent); font-weight: 500; margin-right: 6px; }
-  .core { display: flex; align-items: center; justify-content: center; gap: 10px; height: 76px; border-radius: 12px; background: var(--card); border: 1px solid var(--line-2); font: 500 13px var(--mono); }
-  .core svg { width: 18px; height: 18px; color: var(--ok); }
-  .sec-list { display: grid; gap: 22px; }
-  .sec-list > div { display: grid; grid-template-columns: 30px 1fr; gap: 12px; }
-  .sec-list .sn { font: 600 12px var(--mono); color: var(--accent); padding-top: 2px; }
-  .sec-list b { display: block; font-weight: 600; margin-bottom: 2px; }
-  .sec-list p { margin: 0; color: var(--muted); font-size: 14px; }
+  /* ---------- 5. anywhere ---------- */
+  .any { position: relative; width: 100%; max-width: 860px; height: 380px; }
+  .any > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .any > svg path { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 6; }
+  .any > svg circle { fill: var(--accent); }
+  .any-mac { position: absolute; left: 50%; top: 0; transform: translateX(-50%); text-align: center; }
+  .any-mac .box { width: 150px; height: 96px; display: grid; place-items: center; border-radius: 16px; background: var(--card); border: 1px solid var(--line-2); box-shadow: 0 0 0 6px var(--accent-soft); }
+  .any-mac svg { width: 46px; height: 46px; color: var(--text); }
+  .any-mac b, .place b { display: block; margin-top: 10px; font-size: 14px; font-weight: 600; }
+  .any-mac small, .place small { font: 11px var(--mono); color: var(--muted); }
+  .places { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; }
+  .place { width: 30%; text-align: center; transition: opacity .3s; opacity: .5; }
+  .place .box { height: 96px; display: grid; place-items: center; border-radius: 16px; background: var(--card); border: 1px solid var(--line-2); font-size: 34px; transition: all .35s; position: relative; }
+  .place.on { opacity: 1; }
+  .place.on .box { border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
+  .any-phone { position: absolute; z-index: 3; width: 28px; height: 48px; border-radius: 8px; background: #0c0c0e; box-shadow: 0 0 0 1.5px #8c8f96, 0 8px 18px rgb(0 0 0 / .35); transition: left .7s cubic-bezier(.3,.7,.2,1), top .7s cubic-bezier(.3,.7,.2,1); }
+  .any-phone::before { content: ''; position: absolute; inset: 3px; border-radius: 5px; background: linear-gradient(160deg, #1d3b7a, #0b0c10); }
+  .any-phone::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / .25); }
+  .any-lock { position: absolute; z-index: 2; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--line-2); font: 500 11px var(--mono); white-space: nowrap; transform: translate(-50%, -50%); transition: left .7s cubic-bezier(.3,.7,.2,1), top .7s cubic-bezier(.3,.7,.2,1); }
 
-  /* install */
-  .install { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 48px; align-items: start; }
-  .req { margin-top: 26px; display: grid; gap: 10px; }
-  .req div { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 14.5px; }
-  .req svg { width: 16px; height: 16px; color: var(--ok); flex-shrink: 0; }
-  .isteps { display: grid; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
-  .istep { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px; padding: 22px 22px 22px 18px; border-top: 1px solid var(--line); background: var(--bg-2); min-width: 0; }
-  .istep:first-child { border-top: 0; }
-  .istep .sn { font: 600 13px var(--mono); color: var(--faint); padding-top: 2px; }
-  .istep h4 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
-  .istep p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
-  .istep p a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
-  .istep .cmd { margin-top: 0; display: flex; width: 100%; }
-  .docs-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 22px; color: var(--text); font-size: 14.5px; border-bottom: 1px solid var(--line-2); padding-bottom: 2px; }
+  /* ---------- 6. security ---------- */
+  .rings { position: relative; width: 100%; max-width: 900px; aspect-ratio: 2 / 1; }
+  .ring { position: absolute; left: 50%; top: 50%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid var(--line-2); background: color-mix(in srgb, var(--accent) 3%, transparent); transition: border-color .3s, box-shadow .3s; }
+  .ring.r1 { height: 94%; } .ring.r2 { height: 74%; } .ring.r3 { height: 54%; } .ring.r4 { height: 34%; }
+  .ring .rl { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); padding: 1px 8px; border-radius: 99px; background: var(--bg-2); border: 1px solid var(--line-2); font: 500 10.5px var(--mono); color: var(--muted); white-space: nowrap; transition: all .3s; }
+  .ring.pass { border-color: var(--ok); box-shadow: 0 0 0 4px rgb(34 197 94 / .12); }
+  .ring.pass .rl { color: var(--ok); border-color: var(--ok); }
+  .ring.block { border-color: var(--bad); box-shadow: 0 0 0 6px rgb(239 68 68 / .14); }
+  .core { position: absolute; left: 50%; top: 50%; height: 16%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; background: var(--card); border: 1px solid var(--line-2); transition: all .3s; }
+  .core svg { width: 40%; height: 40%; color: var(--muted); transition: color .3s; }
+  .core.on { border-color: var(--ok); box-shadow: 0 0 0 8px rgb(34 197 94 / .14); }
+  .core.on svg { color: var(--ok); }
+  .pk { position: absolute; top: 50%; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font: 600 11px var(--mono); white-space: nowrap; transform: translate(-50%, -50%); opacity: 0; }
+  .pk.me { background: #22c55e; color: #052e14; }
+  .pk.them { background: var(--bad); color: #fff; }
+  .blocked { position: absolute; top: 34%; left: 77%; transform: translateX(-50%); font: 700 12px var(--mono); color: var(--bad); opacity: 0; transition: opacity .2s; }
+  .blocked.on { opacity: 1; animation: popIn .3s; }
 
-  /* faq */
-  .faq { max-width: 760px; margin: 40px auto 0; border-top: 1px solid var(--line); }
-  .faq details { border-bottom: 1px solid var(--line); }
-  .faq summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 4px; font-weight: 500; font-size: 15.5px; }
-  .faq summary::-webkit-details-marker { display: none; }
-  .faq summary::after { content: '+'; font: 300 22px/1 var(--mono); color: var(--muted); transition: transform .2s; }
-  .faq details[open] summary::after { transform: rotate(45deg); }
-  .faq details p { margin: 0 4px 22px; color: var(--muted); font-size: 14.5px; max-width: 640px; }
+  /* ---------- 7. install ---------- */
+  .qr { display: block; width: 116px; height: 116px; image-rendering: pixelated; margin: 8px 0 4px; border: 6px solid #fff; border-radius: 4px; background: #fff; }
+  .cam { position: relative; flex: 1; margin: 6px 10px; border-radius: 16px; background: radial-gradient(circle at 50% 45%, #1a1c22, #08090c); display: grid; place-items: center; overflow: hidden; }
+  .cam .vf { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+  .cam .vf::before { content: ''; position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(#fff, #fff) top left / 22px 3px no-repeat, linear-gradient(#fff, #fff) top left / 3px 22px no-repeat, linear-gradient(#fff, #fff) top right / 22px 3px no-repeat, linear-gradient(#fff, #fff) top right / 3px 22px no-repeat, linear-gradient(#fff, #fff) bottom left / 22px 3px no-repeat, linear-gradient(#fff, #fff) bottom left / 3px 22px no-repeat, linear-gradient(#fff, #fff) bottom right / 22px 3px no-repeat, linear-gradient(#fff, #fff) bottom right / 3px 22px no-repeat; }
+  .cam canvas { width: 104px; height: 104px; image-rendering: pixelated; opacity: 0; transition: opacity .3s; border: 5px solid #fff; border-radius: 3px; background: #fff; }
+  .cam.see canvas { opacity: 1; }
+  .scanline { position: absolute; left: 10px; right: 10px; top: 10px; height: 2px; background: #3b82f6; box-shadow: 0 0 12px #3b82f6; animation: scan 1.6s ease-in-out infinite alternate; }
+  @keyframes scan { to { top: calc(100% - 12px); } }
+  .connected { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 10px; background: #0b0c10; opacity: 0; transition: opacity .35s; z-index: 4; text-align: center; }
+  .connected.on { opacity: 1; }
+  .connected .ok { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: rgb(34 197 94 / .15); color: #22c55e; font-size: 26px; margin: 0 auto; }
+  .connected b { font: 600 14px -apple-system, var(--sans); }
+  .connected small { font: 10px var(--mono); color: #8f8f96; }
+  .copyrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 30px; width: 100%; }
+  .copyrow .cmd { margin: 0; max-width: 100%; }
 
-  .final { text-align: center; padding: 110px 20px; background: radial-gradient(ellipse 60% 80% at 50% 100%, var(--accent-soft), transparent 70%); }
-  footer .f { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; padding: 26px clamp(20px, 3vw, 28px); color: var(--faint); font-size: 13px; }
-  footer a:hover { color: var(--text); }
+  .final { text-align: center; padding: 104px 20px; background: radial-gradient(ellipse 60% 80% at 50% 100%, var(--accent-soft), transparent 70%); }
+  .final h2 { margin: 0 0 26px; font-size: clamp(30px, 4.6vw, 54px); letter-spacing: -0.05em; line-height: 1.05; font-weight: 600; }
+  footer .f { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; padding: 24px clamp(20px, 3vw, 28px); color: var(--faint); font-size: 13px; }
 
-  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s ease, transform .7s ease; }
   .reveal.in { opacity: 1; transform: none; }
 
-  @media (max-width: 900px) {
-    .three { grid-template-columns: minmax(0, 1fr); }
-    .three > div { border-right: 0; border-bottom: 1px solid var(--line); }
-    .three > div:last-child { border-bottom: 0; }
-    .seq-wrap, .sec-wrap, .install { grid-template-columns: minmax(0, 1fr); }
-    .notes { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  }
   @media (max-width: 760px) {
-    .flow { flex-direction: column; }
-    .wire { flex: 0 0 46px; width: 100%; height: auto; align-self: stretch; }
-    .wire::before { left: 50%; right: auto; top: 4px; bottom: 4px; border-top: 0; border-left: 1px dashed var(--line-2); }
-    .wire .dot { left: 50%; top: 4px; margin: -3px 0 0 -3px; animation-name: wy; }
-    .wire .lbl { left: calc(50% + 14px); bottom: auto; top: 50%; transform: translateY(-50%); }
     .nav-links a:not(.gh) { display: none; }
-    .pad { padding: 64px 20px; }
-    .lane span { font-size: 9.5px; padding: 5px 5px; max-width: 94%; overflow: hidden; text-overflow: ellipsis; }
-    .arrow .al { font-size: 9.5px; }
+    .chapter { padding: 60px 14px 64px; }
+    .head p { padding-left: 0; }
+    .panel { min-height: 0; padding: 26px 12px; }
+    .split { flex-direction: column; }
+    .w2 { flex: 0 0 64px; width: 30px; height: auto; align-self: center; }
+    .w2::before { left: 50%; right: auto; top: 6px; bottom: 6px; border-top: 0; border-left: 1.5px dashed var(--line-2); }
+    .w2 .tv { left: 50%; top: 6px; }
+    .w2 .tv.fwd { animation-name: tfy; } .w2 .tv.back { animation-name: tby; }
+    @keyframes tfy { 0% { top: 6px; opacity: 1; } 90% { opacity: 1; } 100% { top: calc(100% - 6px); opacity: 0; } }
+    @keyframes tby { 0% { top: calc(100% - 6px); opacity: 1; } 90% { opacity: 1; } 100% { top: 6px; opacity: 0; } }
+    .mp { width: 200px; height: 408px; }
+    .pipe { flex-direction: column; }
+    .pn { flex: none; }
+    .pw { flex: 0 0 118px; width: 40px; height: 118px; align-self: center; min-width: 0; margin: 6px 0; }
+    .pw::before { left: 50%; right: auto; top: 0; bottom: 0; border-top: 0; border-left: 1.5px dashed var(--line-2); }
+    .pw .wl { left: calc(50% + 50px); top: 50%; transform: translateY(-50%); }
+    .pkt, .pkt.f, .pkt.b { top: 0; animation-name: py; }
+    .pkt.f { left: calc(50% - 30px); } .pkt.b { left: calc(50% + 30px); }
+    .prog .pi { font-size: 10.5px; }
+    .any { height: 340px; }
+    .any-mac .box { width: 120px; height: 80px; }
+    .place .box { height: 76px; font-size: 26px; }
+    .rings { aspect-ratio: 1 / 1; }
+    .ring.r1 { height: 96%; }
+    .ring .rl { font-size: 9px; }
+    .pk { font-size: 9.5px; padding: 4px 8px; }
+    .blocked { top: 6%; left: 70%; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .reveal { opacity: 1; transform: none; transition: none; }
-    .wire .dot, .live b, .cur { animation: none; }
-    .arrow { transition: none; }
+    .pkt, .live b, .cur, .scanline, .pn.hi .box::after { animation: none !important; }
   }
 </style>
 </head>
@@ -317,321 +349,230 @@
 
 <nav>
   <div class="nav-in">
-    <a class="brand" href="#top">
-      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="currentColor"/><path d="M17 22l10 10-10 10" stroke="var(--bg)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 43h14" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/></svg>
-      rt
-    </a>
+    <a class="brand" href="#top"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="currentColor"/><path d="M17 22l10 10-10 10" stroke="var(--bg)" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 43h14" stroke="#3b82f6" stroke-width="5" stroke-linecap="round"/></svg>rt</a>
     <div class="nav-links">
-      <a href="#how">How it works</a>
-      <a href="#flows">Flows</a>
+      <a href="#flow">How it works</a>
+      <a href="#ask">Claude</a>
       <a href="#security">Security</a>
       <a href="#install">Install</a>
-      <a class="gh" href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 007.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
-        GitHub
-      </a>
+      <a class="gh" href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 007.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0023.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>GitHub</a>
     </div>
   </div>
 </nav>
 
 <main id="top">
-  <div class="col">
+<div class="col">
 
-    <!-- HERO -->
-    <section class="hero">
-      <div style="padding: 0 20px">
-        <span class="tag"><i></i>Open source · Built for Claude Code</span>
-        <h1>Your terminal,<br /><span class="dim">in your pocket.</span></h1>
-        <p class="lead" style="margin: 0 auto">rt mirrors the terminals on your Mac to your phone. Watch Claude Code work, answer its prompts and start new sessions from anywhere.</p>
-        <div class="cta">
-          <a class="btn solid" href="#install">Get started</a>
-          <a class="btn" href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener">View on GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
-        </div>
-        <div class="cmd"><span class="p">$</span><code>go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest</code><button class="copy" data-copy="go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest" aria-label="Copy install command"></button></div>
-      </div>
-
-      <div class="shot reveal" aria-label="Animated demo: Claude Code asks for permission on a MacBook, the phone shows the alert, and it is approved from the phone">
-        <div class="scene" id="scene">
-          <div class="stage" id="stage">
-            <div class="mac">
-              <div class="mac-lid">
-                <div class="mac-notch"></div>
-                <div class="mac-screen">
-                  <div class="menubar"><b>iTerm2</b><span>Shell</span><span>Edit</span><span>View</span><span>Session</span><span class="sp"></span><span>Mon 9:41</span></div>
-                  <div class="win">
-                    <div class="titlebar"><span class="lights"><i></i><i></i><i></i></span><span class="wtitle">~/projects/api — rt claude</span><span class="live"><b></b>MIRRORED</span></div>
-                    <div class="term" id="lapTerm"></div>
-                  </div>
-                </div>
-              </div>
-              <div class="mac-base"></div>
-            </div>
-            <svg class="link" viewBox="0 0 1160 700" aria-hidden="true">
-              <path id="linkPath" class="rail" d="M 700 86 C 790 -60, 950 -50, 1000 140" />
-              <g id="pk"></g>
-            </svg>
-            <div class="iphone">
-              <span class="side s1"></span><span class="side s2"></span><span class="side s3"></span><span class="side s4"></span>
-              <div class="ph" id="phone">
-                <div class="island"></div>
-                <div class="status"><span>9:41</span><svg viewBox="0 0 58 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/><rect x="15" y="1" width="3" height="10" rx="1"/><path d="M27 4.2a7 7 0 019.6 0l-1.2 1.3a5.2 5.2 0 00-7.2 0zM29.3 6.6a3.7 3.7 0 015 0L31.8 9.2z"/><rect x="40" y="1" width="16" height="9" rx="2.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="41.5" y="2.5" width="11" height="6" rx="1.4"/></svg></div>
-                <div class="ptabs">
-                  <div class="ptab on"><b>api</b><span>claude</span><i class="wd"></i></div>
-                  <div class="ptab"><b>web</b><span>npm run dev</span></div>
-                  <div class="ptab"><b>logs</b><span>zsh</span></div>
-                  <div class="padd">+</div>
-                </div>
-                <div class="pbanner">⚠ Claude needs your permission</div>
-                <div class="pterm" id="phTerm"></div>
-                <div class="keys"><div class="key">Esc</div><div class="key">Tab</div><div class="key">↑</div><div class="key">↓</div><div class="key" id="enterKey">⏎<span class="ripple" id="ripple"></span></div><div class="key">^C</div></div>
-                <div class="compose"><div class="in">Type and send…</div><div class="send">Send</div></div>
-                <div class="homebar"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <div class="band works" aria-label="Works with">
-      <span>Claude Code</span><span>iTerm2</span><span>Terminal</span><span>Tailscale</span><span>iPhone</span><span>Android</span>
+  <!-- HERO -->
+  <section class="hero">
+    <span class="tag"><i></i>Open source · Built for Claude Code</span>
+    <h1>Your terminal,<br /><span class="dim">in your pocket.</span></h1>
+    <p class="sub">Mirror and control your Mac's terminals from your phone.</p>
+    <div class="cta">
+      <a class="btn solid" href="#install">Get started</a>
+      <a class="btn" href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
     </div>
+    <div class="cmd"><span class="p">$</span><code>go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest</code><button class="copy" data-copy="go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest" aria-label="Copy install command"></button></div>
 
-    <!-- WHAT -->
-    <section class="band">
-      <div class="three">
-        <div class="reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
-          <h3>See every terminal</h3>
-          <p>Each terminal you start with rt shows up as a tab on your phone, with colours, menus and history exactly as on your laptop.</p>
-        </div>
-        <div class="reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></div>
-          <h3>Answer from anywhere</h3>
-          <p>Type, send ⏎, Esc and arrow keys. When Claude Code asks for permission, the tab is flagged so you can answer it at once.</p>
-        </div>
-        <div class="reveal">
-          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div>
-          <h3>Start new sessions</h3>
-          <p>Tap +, pick a folder and choose Claude, a shell or any command. A new iTerm2 or Terminal tab opens on your Mac.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- HOW: ARCHITECTURE -->
-    <section id="how" class="band pad">
-      <div class="reveal">
-        <span class="label"><b>01</b> How it works</span>
-        <h2>Four pieces, one straight line.</h2>
-        <p class="lead">Your laptop terminal behaves exactly as before. rt sits in the middle and streams everything, encrypted, to your phone. Input from your phone goes back the same way.</p>
-      </div>
-      <div class="diagram reveal" role="img" aria-label="Architecture: your terminal connects to the rt wrapper through a PTY, the wrapper connects to the rt daemon through a unix socket, and the daemon connects to your phone over a WireGuard tunnel">
-        <div class="flow">
-          <div class="node">
-            <div class="where">On your Mac</div>
-            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3M12 15h5"/></svg>Your terminal</h4>
-            <p>iTerm2 or Terminal, working exactly as usual.</p>
-            <div class="mono"><span class="g">$</span> rt claude</div>
-          </div>
-          <div class="wire"><span class="lbl">pty</span><span class="dot"></span><span class="dot back"></span></div>
-          <div class="node">
-            <div class="where">On your Mac</div>
-            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>rt wrapper</h4>
-            <p>Runs your command in a pseudo-terminal and copies every byte both ways.</p>
-          </div>
-          <div class="wire"><span class="lbl">unix socket</span><span class="dot"></span><span class="dot back"></span></div>
-          <div class="node hi">
-            <div class="where">On your Mac</div>
-            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>rt daemon</h4>
-            <p>Keeps every session and its recent history, checks the token and serves the phone app.</p>
-          </div>
-          <div class="wire"><span class="lbl">WireGuard</span><span class="dot"></span><span class="dot back"></span></div>
-          <div class="node">
-            <div class="where">Anywhere</div>
-            <h4><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>Your phone</h4>
-            <p>A web app on your Home Screen with tabs, keys and alerts.</p>
-          </div>
-        </div>
-      </div>
-      <div class="notes">
-        <div class="reveal"><span class="n">01</span><b>Nothing changes locally</b>The wrapper passes your keystrokes and output straight through, so your terminal works exactly as it did before.</div>
-        <div class="reveal"><span class="n">02</span><b>One daemon, many tabs</b>Every <code class="k">rt</code> session registers with the daemon. It starts automatically and reconnects sessions if it restarts.</div>
-        <div class="reveal"><span class="n">03</span><b>Your devices only</b>The phone reaches your Mac over Tailscale. There's no server or cloud relay, and the port isn't open on Wi-Fi.</div>
-      </div>
-    </section>
-
-    <!-- FLOWS -->
-    <section id="flows" class="band pad">
-      <div class="reveal">
-        <span class="label"><b>02</b> Flow</span>
-        <h2>When Claude needs you.</h2>
-        <p class="lead">Claude Code stops to ask for permission. Here's what happens between that moment and your answer.</p>
-      </div>
-      <div class="diagram reveal">
-        <div class="seq-wrap">
-          <div class="seq" id="seq" role="img" aria-label="Sequence diagram of the permission flow between Claude Code, the rt daemon, your phone and you">
-            <div class="lanes"><div class="lane"><span>Claude Code</span></div><div class="lane"><span>rt daemon</span></div><div class="lane"><span>Phone</span></div><div class="lane"><span>You</span></div></div>
-            <div class="seq-body" id="seqBody"></div>
-          </div>
-          <ol class="steps-list" id="seqSteps"></ol>
-        </div>
-      </div>
-    </section>
-
-    <section class="band pad">
-      <div class="reveal">
-        <span class="label"><b>03</b> Flow</span>
-        <h2>Start a terminal from your phone.</h2>
-        <p class="lead">Tap +, pick a folder and choose what to run. A real tab opens on your Mac, so it's still there when you get back to your desk.</p>
-      </div>
-      <div class="diagram reveal" role="img" aria-label="Flow: tap plus on the phone, the daemon asks iTerm2 to open a tab, the new session registers, and the phone switches to it">
-        <div class="flow">
-          <div class="node">
-            <div class="where">Phone</div>
-            <h4>Tap +</h4>
-            <p>Choose a folder and Claude, Shell or a custom command.</p>
-            <div class="mono">~/projects/api · Claude</div>
-          </div>
-          <div class="wire"><span class="lbl">spawn</span><span class="dot"></span></div>
-          <div class="node">
-            <div class="where">rt daemon</div>
-            <h4>Asks your terminal app</h4>
-            <p>Uses AppleScript to ask iTerm2 or Terminal to open a new tab.</p>
-          </div>
-          <div class="wire"><span class="lbl">osascript</span><span class="dot"></span></div>
-          <div class="node hi">
-            <div class="where">iTerm2</div>
-            <h4>New tab opens</h4>
-            <p>It runs the command through rt, just as if you'd typed it.</p>
-            <div class="mono"><span class="g">$</span> cd ~/projects/api && rt claude</div>
-          </div>
-          <div class="wire"><span class="lbl">registers</span><span class="dot"></span></div>
-          <div class="node">
-            <div class="where">Phone</div>
-            <h4>Switches to it</h4>
-            <p>The new tab appears and opens on its own, live.</p>
-          </div>
-        </div>
-      </div>
-      <p class="lead" style="margin-top: 22px; font-size: 14px">If macOS hasn't granted permission yet, rt starts the session in the background instead, so you're never stuck.</p>
-    </section>
-
-    <!-- SECURITY -->
-    <section id="security" class="band pad">
-      <div class="sec-wrap">
-        <div class="reveal">
-          <span class="label"><b>04</b> Security</span>
-          <h2>Four layers between the internet and your shell.</h2>
-          <div class="sec-list" style="margin-top: 30px">
-            <div><span class="sn">01</span><div><b>Private network</b><p>Tailscale connects only the devices signed in to your account.</p></div></div>
-            <div><span class="sn">02</span><div><b>Closed port</b><p>rt listens only on your Tailscale IP and localhost. On café Wi-Fi there's nothing to connect to.</p></div></div>
-            <div><span class="sn">03</span><div><b>Peer check</b><p>Requests from anything other than a Tailscale address get <code class="k">403</code>.</p></div></div>
-            <div><span class="sn">04</span><div><b>Token</b><p>A random 128-bit key your phone stores, checked in constant time. Delete it to revoke every device.</p></div></div>
-          </div>
-        </div>
-        <div class="reveal" role="img" aria-label="Four nested security layers around your terminals">
-          <div class="ring"><span class="rl"><b>01</b>Tailscale · WireGuard encryption</span>
-            <div class="ring"><span class="rl"><b>02</b>Listens on Tailscale IP only</span>
-              <div class="ring"><span class="rl"><b>03</b>Peer check · otherwise 403</span>
-                <div class="ring"><span class="rl"><b>04</b>128-bit token</span>
-                  <div class="core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>your terminals</div>
-                </div>
+    <div class="panel shot reveal" aria-label="Animated demo of Claude Code on a MacBook mirrored to an iPhone">
+      <div class="scene" id="scene">
+        <div class="stage" id="stage">
+          <div class="mac">
+            <div class="mac-lid"><div class="mac-notch"></div>
+              <div class="mac-screen">
+                <div class="menubar"><b>iTerm2</b><span>Shell</span><span>Edit</span><span>View</span><span>Session</span><span class="sp"></span><span>Mon 9:41</span></div>
+                <div class="win"><div class="mt-bar"><span class="lights"><i></i><i></i><i></i></span><span class="t">~/projects/api — rt claude</span><span class="live"><b></b>MIRRORED</span></div><div class="term" id="lapTerm"></div></div>
               </div>
             </div>
+            <div class="mac-base"></div>
+          </div>
+          <svg class="link" viewBox="0 0 1160 700" aria-hidden="true"><path id="linkPath" d="M 700 86 C 790 -60, 950 -50, 1000 140" /><g id="pk"></g></svg>
+          <div class="iphone"><div class="mp-s" id="phone"><div class="isl"></div>
+            <div class="stat"><span>9:41</span><span class="bat"></span></div>
+            <div class="ptabs"><div class="ptab on"><b>api</b><span>claude</span><i class="wd"></i></div><div class="ptab"><b>web</b><span>npm run dev</span></div><div class="ptab"><b>logs</b><span>zsh</span></div><div class="padd">+</div></div>
+            <div class="pbanner">⚠ Claude needs your permission</div>
+            <div class="pterm" id="phTerm"></div>
+            <div class="keys"><div class="key">Esc</div><div class="key">Tab</div><div class="key">↑</div><div class="key">↓</div><div class="key" id="enterKey">⏎</div><div class="key">^C</div></div>
+            <div class="compose"><div class="in">Type and send…</div><div class="send">Send</div></div>
+            <div class="hb"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 PREFIX -->
+  <section class="band chapter" id="prefix">
+    <div class="head reveal"><span class="n">01</span><h2>Put <span style="font-family: var(--mono)">rt</span> in front. That's it.</h2></div>
+    <div class="panel reveal" id="sPrefix">
+      <div class="split">
+        <div class="mt"><div class="mt-bar"><span class="lights"><i></i><i></i><i></i></span><span class="t">zsh — iTerm2</span></div><div class="mt-body" id="pfTerm"></div></div>
+        <div class="w2"><span class="tv blue" id="pfDot"></span></div>
+        <div class="mp"><div class="mp-s"><div class="isl"></div><div class="stat"><span>9:41</span><span class="bat"></span></div><div class="large-t">Terminals</div><ul class="tabs-list" id="pfTabs"></ul><div class="hb"></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 PIPELINE -->
+  <section class="band chapter" id="flow">
+    <div class="head reveal"><span class="n">02</span><h2>How the bytes flow.</h2></div>
+    <div class="panel reveal">
+      <div class="pipe">
+        <div class="pn"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M6 9l3 3-3 3M12 15h5"/></svg></div><b>Terminal</b><small>iTerm2 · Terminal</small></div>
+        <div class="pw" data-f="✻ Claude|✓ 42" data-b="⏎"><span class="wl">pty</span></div>
+        <div class="pn"><div class="box"><span class="glyph">rt</span></div><b>Wrapper</b><small>copies every byte</small></div>
+        <div class="pw" data-f="output|title" data-b="keys"><span class="wl">unix socket</span></div>
+        <div class="pn hi"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div><b>Daemon</b><small>sessions · history · auth</small></div>
+        <div class="pw" data-f="🔒 output|🔒 ⚠ alert" data-b="🔒 ⏎"><span class="wl">WireGuard</span></div>
+        <div class="pn"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><b>Phone</b><small>anywhere</small></div>
+      </div>
+      <div class="legend"><span><i style="background: var(--accent)"></i>to your phone</span><span><i style="background: #22c55e"></i>back to your Mac</span></div>
+    </div>
+  </section>
+
+  <!-- 3 ASK -->
+  <section class="band chapter" id="ask">
+    <div class="head reveal"><span class="n">03</span><h2>When Claude needs you.</h2></div>
+    <div class="panel reveal s-ask" id="sAsk">
+      <div class="split">
+        <div class="mt"><div class="mt-bar"><span class="lights"><i></i><i></i><i></i></span><span class="t">~/api — rt claude</span></div>
+          <div class="mt-body">
+            <div class="ln"><span class="or">✻ Claude Code</span></div>
+            <div class="ln"><span class="bl">&gt;</span> add rate limiting to the API</div>
+            <div class="ln dim">● Update internal/api/limit.go</div>
+            <div class="lp-box"><div class="am" style="font-weight:600">Claude wants to run: go test ./...</div><div class="bl" style="font-weight:600">❯ 1. Yes</div><div class="dim">  2. No</div></div>
+            <div class="lp-ok"><div class="ln g">✓ approved from phone</div><div class="ln g">✓ 42 tests passed</div></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- INSTALL -->
-    <section id="install" class="band pad">
-      <div class="install">
-        <div class="reveal">
-          <span class="label"><b>05</b> Install</span>
-          <h2>Set up in five minutes.</h2>
-          <p class="lead">Two free apps and one command.</p>
-          <div class="req">
-            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>macOS with iTerm2 or Terminal</span></div>
-            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>An iPhone or Android phone</span></div>
-            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Tailscale on both, signed in to the same account</span></div>
-            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg><span>Go: <code class="k">brew install go</code></span></div>
+        <div class="w2"><span class="tv" id="askDot"></span></div>
+        <div class="mp"><div class="mp-s" id="askPhone"><div class="isl"></div><div class="stat"><span>9:41</span><span class="bat"></span></div>
+          <div class="ph-tabs"><div class="ph-tab on">api<i class="wd"></i></div><div class="ph-tab">web</div><div class="ph-tab">logs</div></div>
+          <div class="ph-banner">⚠ Claude needs your permission</div>
+          <div class="ph-term"><div class="or">✻ Claude Code</div><div><span class="bl">&gt;</span> add rate limiting</div><div class="dim">● Update limit.go</div>
+            <div class="ph-box"><div class="am" style="font-weight:600">Run go test ./...?</div><div class="bl">❯ 1. Yes</div><div class="dim">  2. No</div></div>
+            <div class="ph-ok"><div class="g">✓ 42 tests passed</div></div>
           </div>
-          <a class="docs-link" href="https://github.com/Chandra-Prakash-TS/remote-term#readme" target="_blank" rel="noopener">Full guide: permissions, alerts, troubleshooting →</a>
+          <div class="keys"><div class="key">Esc</div><div class="key">↑</div><div class="key">↓</div><div class="key" id="askEnter">⏎</div><div class="key">^C</div></div>
+          <div class="compose"><div class="in">Type and send…</div><div class="send">Send</div></div>
+          <div class="finger" id="askFinger"></div><div class="hb"></div>
+        </div></div>
+      </div>
+      <div class="prog" id="askProg"><div class="rail"><i></i></div>
+        <div class="pi"><div class="c">⚠️</div>Asks</div><div class="pi"><div class="c">📳</div>Alerts</div><div class="pi"><div class="c">👆</div>You tap</div><div class="pi"><div class="c">✅</div>Done</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 SPAWN -->
+  <section class="band chapter" id="spawn">
+    <div class="head reveal"><span class="n">04</span><h2>Start one from your phone.</h2></div>
+    <div class="panel reveal" id="sSpawn">
+      <div class="split">
+        <div class="mp"><div class="mp-s" id="spPhone"><div class="isl"></div><div class="stat"><span>9:41</span><span class="bat"></span></div>
+          <div class="sp-tabs" id="spTabs"><div class="sp-tab on">web</div><div class="sp-tab">logs</div><div class="sp-plus" id="spPlus">+</div></div>
+          <div class="sp-body" id="spBody"><div>$ npm run dev</div><div>▲ ready on :3000</div></div>
+          <div class="sheet" id="spSheet"><h5>New terminal</h5>
+            <div class="lb">FOLDER</div><div class="chips"><span class="chip" id="spDir">~/api</span><span class="chip">~/web</span><span class="chip">~</span></div>
+            <div class="lb">RUN</div><div class="chips"><span class="chip" id="spClaude">Claude</span><span class="chip">Shell</span><span class="chip">Custom…</span></div>
+            <div class="go" id="spGo">Start</div>
+          </div>
+          <div class="finger" id="spFinger"></div><div class="hb"></div>
+        </div></div>
+        <div class="w2"><span class="tv" id="spDot"></span></div>
+        <div class="mt"><div class="mt-bar"><span class="lights"><i></i><i></i><i></i></span><span class="t">iTerm2</span></div>
+          <div class="it-tabs" id="itTabs"><span class="it-tab on">web</span><span class="it-tab">logs</span></div>
+          <div class="mt-body" id="itBody"></div>
         </div>
-        <div class="isteps reveal">
-          <div class="istep"><span class="sn">01</span><div>
-            <h4>Install Tailscale on your Mac and phone</h4>
-            <p>Sign in to the same account on both. On your phone, get it from <a href="https://tailscale.com/download" target="_blank" rel="noopener">tailscale.com/download</a>.</p>
-            <div class="cmd"><span class="p">$</span><code>brew install --cask tailscale</code><button class="copy" data-copy="brew install --cask tailscale" aria-label="Copy"></button></div>
-          </div></div>
-          <div class="istep"><span class="sn">02</span><div>
-            <h4>Install rt</h4>
-            <p>This puts <code class="k">rt</code> in <code class="k">~/go/bin</code>. Make sure that folder is on your PATH.</p>
-            <div class="cmd"><span class="p">$</span><code>go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest</code><button class="copy" data-copy="go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest" aria-label="Copy"></button></div>
-          </div></div>
-          <div class="istep"><span class="sn">03</span><div>
-            <h4>Run something through rt</h4>
-            <p>The background daemon starts by itself.</p>
-            <div class="cmd"><span class="p">$</span><code>rt claude</code><button class="copy" data-copy="rt claude" aria-label="Copy"></button></div>
-          </div></div>
-          <div class="istep"><span class="sn">04</span><div>
-            <h4>Scan the QR code with your phone</h4>
-            <p>Then tap Share → Add to Home Screen. You only do this once.</p>
-            <div class="cmd"><span class="p">$</span><code>rt url</code><button class="copy" data-copy="rt url" aria-label="Copy"></button></div>
-          </div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ANYWHERE -->
+  <section class="band chapter">
+    <div class="head reveal"><span class="n">05</span><h2>Works from anywhere.</h2></div>
+    <div class="panel reveal">
+      <div class="any" id="sAny">
+        <svg aria-hidden="true"><path id="anyPath" /><g id="anyPk"></g></svg>
+        <div class="any-mac" id="anyMac"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></div><b>Your Mac</b><small>at home</small></div>
+        <div class="places">
+          <div class="place on"><div class="box">☕</div><b>Café</b><small>Wi-Fi</small></div>
+          <div class="place"><div class="box">🚆</div><b>Train</b><small>5G</small></div>
+          <div class="place"><div class="box">🏢</div><b>Office</b><small>guest Wi-Fi</small></div>
         </div>
+        <div class="any-phone" id="anyPhone"></div>
+        <div class="any-lock" id="anyLock">🔒 encrypted</div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- FAQ -->
-    <section class="band pad">
-      <div class="center reveal">
-        <span class="label"><b>06</b> FAQ</span>
-        <h2>Questions</h2>
+  <!-- 6 SECURITY -->
+  <section class="band chapter" id="security">
+    <div class="head reveal"><span class="n">06</span><h2>Four locks, one door.</h2></div>
+    <div class="panel reveal">
+      <div class="rings" id="sSec">
+        <div class="ring r1"><span class="rl">Tailscale network</span></div>
+        <div class="ring r2"><span class="rl">Tailscale IP only</span></div>
+        <div class="ring r3"><span class="rl">peer check</span></div>
+        <div class="ring r4"><span class="rl">128-bit token</span></div>
+        <div class="core" id="secCore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M6 9l3 3-3 3M12 15h5"/></svg></div>
+        <span class="pk me" id="secMe">📱 your phone</span>
+        <span class="pk them" id="secThem">🌐 stranger</span>
+        <span class="blocked" id="secBlocked">403 blocked</span>
       </div>
-      <div class="faq reveal">
-        <details><summary>Is it free?</summary><p>Yes. rt is open source, and Tailscale's Personal plan is free for up to 100 devices.</p></details>
-        <details><summary>Do I need a server or cloud account?</summary><p>No. Your phone connects straight to your Mac over Tailscale. The only account you need is Tailscale's.</p></details>
-        <details><summary>What can I run through it?</summary><p>Anything that runs in a terminal: Claude Code, a shell, dev servers, logs. Prefix it with <code class="k">rt</code>, or add one line to <code class="k">~/.zshrc</code> so every new tab is mirrored automatically.</p></details>
-        <details><summary>Can I see tabs I already had open?</summary><p>Not directly, because macOS doesn't let one program read another's terminal. Restart them through rt in the same tab. <code class="k">rt claude --continue</code> keeps your Claude conversation, and <code class="k">exec rt</code> mirrors a shell.</p></details>
-        <details><summary>What happens when my Mac sleeps?</summary><p>It can't be reached while asleep. Keep it awake with <code class="k">caffeinate -i</code>, and the phone reconnects by itself when the Mac wakes up.</p></details>
-        <details><summary>Why does my phone say "Not secure"?</summary><p>The page uses plain HTTP, but all traffic runs inside Tailscale's encrypted WireGuard tunnel, and only your own devices can reach it.</p></details>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="band final">
-      <h2 class="reveal" style="font-size: clamp(32px, 4.6vw, 54px)">Leave the desk.<br /><span style="color: var(--faint)">Keep the terminal.</span></h2>
-      <div class="cta reveal">
-        <a class="btn solid" href="#install">Get started</a>
-        <a class="btn" href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener">Star on GitHub</a>
+  <!-- 7 INSTALL -->
+  <section class="band chapter" id="install">
+    <div class="head reveal"><span class="n">07</span><h2>Install in 60 seconds.</h2><p>Tailscale on your Mac and phone, same account. Then:</p></div>
+    <div class="panel reveal" id="sInstall">
+      <div class="split">
+        <div class="mt" style="width: min(560px, 100%)"><div class="mt-bar"><span class="lights"><i></i><i></i><i></i></span><span class="t">zsh — iTerm2</span></div><div class="mt-body" id="inTerm" style="min-height: 330px"></div></div>
+        <div class="w2"><span class="tv blue" id="inDot"></span></div>
+        <div class="mp"><div class="mp-s"><div class="isl"></div><div class="stat"><span>9:41</span><span class="bat"></span></div>
+          <div class="cam" id="inCam"><div class="vf"><canvas id="qrPhone" width="25" height="25"></canvas></div><div class="scanline"></div></div>
+          <div style="height: 34px"></div>
+          <div class="connected" id="inOk"><div class="ok">✓</div><b>Connected</b><small>3 terminals</small></div>
+          <div class="hb"></div>
+        </div></div>
       </div>
-    </section>
+      <div class="copyrow">
+        <div class="cmd"><span class="p">$</span><code>brew install --cask tailscale</code><button class="copy" data-copy="brew install --cask tailscale" aria-label="Copy"></button></div>
+        <div class="cmd"><span class="p">$</span><code>go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest</code><button class="copy" data-copy="go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest" aria-label="Copy"></button></div>
+        <div class="cmd"><span class="p">$</span><code>rt claude</code><button class="copy" data-copy="rt claude" aria-label="Copy"></button></div>
+        <div class="cmd"><span class="p">$</span><code>rt url</code><button class="copy" data-copy="rt url" aria-label="Copy"></button></div>
+      </div>
+    </div>
+  </section>
 
-  </div>
+  <section class="band final">
+    <h2 class="reveal">Leave the desk.<br /><span style="color: var(--faint)">Keep the terminal.</span></h2>
+    <div class="cta reveal">
+      <a class="btn solid" href="#install">Get started</a>
+      <a class="btn" href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener">Star on GitHub</a>
+      <a class="btn" href="https://github.com/Chandra-Prakash-TS/remote-term#readme" target="_blank" rel="noopener">Docs</a>
+    </div>
+  </section>
+
+</div>
 </main>
 
-<footer>
-  <div class="col band">
-    <div class="f">
-      <span>rt · open source</span>
-      <span><a href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener">GitHub</a> &nbsp;·&nbsp; <a href="https://github.com/Chandra-Prakash-TS/remote-term#readme" target="_blank" rel="noopener">Docs</a> &nbsp;·&nbsp; <a href="https://tailscale.com" target="_blank" rel="noopener">Tailscale</a></span>
-    </div>
-  </div>
-</footer>
+<footer><div class="col band"><div class="f"><span>rt · open source</span><span><a href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/Chandra-Prakash-TS/remote-term#readme" target="_blank" rel="noopener">Docs</a></span></div></div></footer>
 
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const $ = (id) => document.getElementById(id)
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
 
-  // copy buttons
+  // ---------- copy + reveal ----------
   const copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>'
   const okIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>'
   document.querySelectorAll('.copy').forEach((b) => {
     b.innerHTML = copyIcon
     b.addEventListener('click', async () => {
-      const text = b.dataset.copy
-      try { await navigator.clipboard.writeText(text) } catch {
-        const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select()
+      try { await navigator.clipboard.writeText(b.dataset.copy) } catch {
+        const t = document.createElement('textarea'); t.value = b.dataset.copy; document.body.append(t); t.select()
         try { document.execCommand('copy') } catch {}
         t.remove()
       }
@@ -639,149 +580,294 @@
       setTimeout(() => { b.innerHTML = copyIcon; b.classList.remove('done') }, 1500)
     })
   })
-
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.1 })
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.08 })
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el))
 
-  // ---------- product shot: scale + gentle tilt-in ----------
-  const scene = document.getElementById('scene')
-  const stage = document.getElementById('stage')
-  function fit() {
-    const w = scene.clientWidth
-    scene.style.setProperty('--s', Math.min(0.92, (w - 24) / 1220).toFixed(4))
+  // ---------- scene runner: plays a timeline while visible, loops ----------
+  function scene(root, total, frames, finalState) {
+    if (reduce) { finalState && finalState(); return }
+    let timers = [], active = false
+    const play = () => {
+      frames.forEach(([at, fn]) => timers.push(setTimeout(fn, at)))
+      timers.push(setTimeout(play, total))
+    }
+    const stop = () => { timers.forEach(clearTimeout); timers = [] }
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !active) { active = true; play() }
+      else if (!e.isIntersecting && active) { active = false; stop() }
+    }, { threshold: 0.3 }).observe(root)
   }
+  function fire(dot, cls, color) {
+    dot.className = 'tv ' + color
+    void dot.offsetWidth
+    dot.classList.add(cls)
+  }
+  function typeInto(el, text, ms, done) {
+    let i = 0
+    const step = Math.max(14, ms / Math.max(1, text.length))
+    const t = setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) { clearInterval(t); done && done() } }, step)
+    return t
+  }
+  // Move a fake finger onto an element inside a phone screen.
+  function point(finger, screen, target) {
+    const s = screen.getBoundingClientRect(), r = target.getBoundingClientRect()
+    finger.style.left = (r.left - s.left + r.width / 2) + 'px'
+    finger.style.top = (r.top - s.top + r.height / 2) + 'px'
+  }
+
+  // ---------- hero product shot ----------
+  const sceneEl = $('scene'), stage = $('stage')
+  const fit = () => sceneEl.style.setProperty('--s', Math.min(0.92, (sceneEl.clientWidth - 24) / 1220).toFixed(4))
   fit(); addEventListener('resize', fit)
   let rx = 8
-  function tilt() {
-    const r = scene.getBoundingClientRect()
+  ;(function tilt() {
+    const r = sceneEl.getBoundingClientRect()
     const p = Math.max(0, Math.min(1, 1 - (r.top + r.height * 0.2) / innerHeight))
-    const target = reduce ? 0 : 10 * (1 - p)
-    rx += (target - rx) * 0.1
+    rx += ((reduce ? 0 : 10 * (1 - p)) - rx) * 0.1
     stage.style.setProperty('--rx', rx.toFixed(2) + 'deg')
     requestAnimationFrame(tilt)
-  }
-  tilt()
-
-  // ---------- the story on the screens ----------
+  })()
   const LOOP = 14
-  const script = [
-    { t: 0.3, k: 'cmd', text: 'rt claude' },
-    { t: 1.5, k: 'banner' },
-    { t: 2.4, k: 'prompt', text: 'add rate limiting to the API' },
-    { t: 4.4, k: 'line', text: '● Read internal/api/router.go', c: 'c-dim' },
-    { t: 5.0, k: 'line', text: '● Update internal/api/limit.go  +84 −12', c: 'c-dim' },
-    { t: 6.0, k: 'ask' },
-    { t: 8.8, k: 'tap' },
-    { t: 9.4, k: 'line', text: '● Bash go test ./...', c: 'c-dim' },
-    { t: 10.6, k: 'line', text: '✓ ok  api  0.41s   42 tests passed', c: 'c-green' },
-    { t: 11.3, k: 'line', text: '● Done. Rate limiter added to all routes.', c: '' },
+  const story = [
+    { t: 0.3, k: 'cmd', text: 'rt claude' }, { t: 1.5, k: 'banner' }, { t: 2.4, k: 'prompt', text: 'add rate limiting to the API' },
+    { t: 4.4, k: 'line', text: '● Read internal/api/router.go', c: 'dim' }, { t: 5.0, k: 'line', text: '● Update internal/api/limit.go  +84 −12', c: 'dim' },
+    { t: 6.0, k: 'ask' }, { t: 8.8, k: 'tap' }, { t: 9.4, k: 'line', text: '● Bash go test ./...', c: 'dim' },
+    { t: 10.6, k: 'line', text: '✓ ok  api  0.41s   42 tests passed', c: 'g' }, { t: 11.3, k: 'line', text: '● Done. Rate limiter added to all routes.', c: '' },
   ]
-  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
-  function state(time) {
-    const t = time % LOOP
-    const s = { lines: [], ask: false, approved: false, tapAt: -1, t }
-    for (const e of script) {
+  function storyState(time) {
+    const t = time % LOOP, s = { lines: [], ask: false, approved: false, tapAt: -1, t }
+    for (const e of story) {
       if (t < e.t) break
       const dt = t - e.t
       if (e.k === 'cmd' || e.k === 'prompt') {
-        const n = Math.min(e.text.length, Math.floor(dt * 24))
-        const cur = n < e.text.length ? '<span class="cur"></span>' : ''
-        s.lines.push((e.k === 'cmd' ? '<span class="c-green">$</span> ' : '<span class="c-blue">&gt;</span> ') + esc(e.text.slice(0, n)) + cur)
-      } else if (e.k === 'banner') {
-        s.lines.push('<span class="c-orange">✻ Claude Code</span> <span class="c-dim">~/projects/api</span>', '')
-      } else if (e.k === 'line') {
-        s.lines.push(`<span class="${e.c}">${esc(e.text)}</span>`)
-      } else if (e.k === 'ask') {
-        s.ask = true
-      } else if (e.k === 'tap') {
-        s.ask = false; s.approved = true; s.tapAt = dt
-      }
+        const n = Math.min(e.text.length, Math.floor(dt * 24)), cur = n < e.text.length ? '<span class="cur"></span>' : ''
+        s.lines.push((e.k === 'cmd' ? '<span class="g">$</span> ' : '<span class="bl">&gt;</span> ') + esc(e.text.slice(0, n)) + cur)
+      } else if (e.k === 'banner') s.lines.push('<span class="or">✻ Claude Code</span> <span class="dim">~/projects/api</span>', '')
+      else if (e.k === 'line') s.lines.push(`<span class="${e.c}">${esc(e.text)}</span>`)
+      else if (e.k === 'ask') s.ask = true
+      else if (e.k === 'tap') { s.ask = false; s.approved = true; s.tapAt = dt }
     }
     return s
   }
   const askHTML = (c) => `<div class="ask"><div class="q">${c ? 'Run go test ./...?' : 'Claude wants to run:  go test ./...'}</div><div class="o sel">❯ 1. Yes</div><div class="o">  2. ${c ? "Yes, don't ask" : "Yes, and don't ask again for go test"}</div><div class="o">  3. ${c ? 'No' : 'No, tell Claude what to do differently'}</div></div>`
-  const lapTerm = document.getElementById('lapTerm'), phTerm = document.getElementById('phTerm')
-  const phone = document.getElementById('phone'), enterKey = document.getElementById('enterKey'), ripple = document.getElementById('ripple')
-  const path = document.getElementById('linkPath'), len = path.getTotalLength(), pk = document.getElementById('pk')
-  const NS = 'http://www.w3.org/2000/svg', outs = [], ins = []
-  for (let i = 0; i < 10; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'o'); pk.append(c); outs.push(c) }
-  for (let i = 0; i < 7; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'i'); c.setAttribute('r', 0); pk.append(c); ins.push(c) }
-  let lastLap = '', lastPh = '', lastApproved = false
+  const lapTerm = $('lapTerm'), phTerm = $('phTerm'), heroPhone = $('phone'), enterKey = $('enterKey')
+  const path = $('linkPath'), len = path.getTotalLength(), pkg = $('pk'), NS = 'http://www.w3.org/2000/svg', outs = [], ins = []
+  for (let i = 0; i < 10; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'o'); pkg.append(c); outs.push(c) }
+  for (let i = 0; i < 7; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'i'); c.setAttribute('r', 0); pkg.append(c); ins.push(c) }
+  let lastLap = '', lastPh = '', heroVisible = true
+  new IntersectionObserver(([e]) => { heroVisible = e.isIntersecting }).observe(sceneEl)
   const t0 = performance.now()
-  function tick(now) {
-    const time = reduce ? 9.8 : (now - t0) / 1000
-    const s = state(time)
-    let lap = s.lines.map((l) => `<div class="l">${l || '&nbsp;'}</div>`).join('')
-    if (s.ask) lap += askHTML(false)
-    if (s.approved && s.tapAt < 1.4) lap += '<div class="approved-line">↳ approved from phone</div>'
-    if (lap !== lastLap) { lapTerm.innerHTML = lap; lastLap = lap }
-    let ph = s.lines.slice(-12).map((l) => `<div class="l">${l || '&nbsp;'}</div>`).join('')
-    if (s.ask) ph += askHTML(true)
-    if (ph !== lastPh) { phTerm.innerHTML = ph; lastPh = ph }
-    phone.classList.toggle('waiting', s.ask)
-    enterKey.classList.toggle('hot', s.ask && s.t > 7.6)
-    enterKey.classList.toggle('tap', s.approved && s.tapAt < 0.35)
-    if (s.approved && !lastApproved) { ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go') }
-    lastApproved = s.approved
-    stage.style.setProperty('--wire', s.ask ? '#f5a524' : '#3b82f6')
-    outs.forEach((c, i) => {
-      const u = (time * 0.15 + i / outs.length) % 1, p = path.getPointAtLength(u * len)
-      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', (1.4 + 1.8 * Math.sin(u * Math.PI)).toFixed(2))
-    })
-    const burst = s.approved ? Math.max(0, 1 - s.tapAt / 1.4) : 0
-    ins.forEach((c, i) => {
-      const u = Math.max(0, 1 - (s.tapAt * 1.1 + i * 0.05)), p = path.getPointAtLength(u * len)
-      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', (burst * 3.6).toFixed(2))
-    })
+  ;(function tick(now) {
+    if (heroVisible || reduce) {
+      const time = reduce ? 9.8 : (now - t0) / 1000, s = storyState(time)
+      let lap = s.lines.map((l) => `<div class="ln">${l || '&nbsp;'}</div>`).join('')
+      if (s.ask) lap += askHTML(false)
+      if (s.approved && s.tapAt < 1.4) lap += '<div class="ln g" style="font-weight:600">↳ approved from phone</div>'
+      if (lap !== lastLap) { lapTerm.innerHTML = lap; lastLap = lap }
+      let ph = s.lines.slice(-12).map((l) => `<div class="ln">${l || '&nbsp;'}</div>`).join('')
+      if (s.ask) ph += askHTML(true)
+      if (ph !== lastPh) { phTerm.innerHTML = ph; lastPh = ph }
+      heroPhone.classList.toggle('waiting', s.ask)
+      enterKey.classList.toggle('hot', s.ask && s.t > 7.6)
+      enterKey.classList.toggle('tap', s.approved && s.tapAt < 0.35)
+      stage.style.setProperty('--wire', s.ask ? '#f5a524' : '#3b82f6')
+      outs.forEach((c, i) => { const u = (time * 0.15 + i / outs.length) % 1, p = path.getPointAtLength(u * len); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', (1.4 + 1.8 * Math.sin(u * Math.PI)).toFixed(2)) })
+      const burst = s.approved ? Math.max(0, 1 - s.tapAt / 1.4) : 0
+      ins.forEach((c, i) => { const u = Math.max(0, 1 - (s.tapAt * 1.1 + i * 0.05)), p = path.getPointAtLength(u * len); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', (burst * 3.6).toFixed(2)) })
+    }
     if (!reduce) requestAnimationFrame(tick)
-  }
-  requestAnimationFrame(tick)
+  })(t0)
 
-  // ---------- sequence diagram ----------
-  // [from lane, to lane, arrow label, description, warn?]
-  const steps = [
-    [0, 1, 'rt notify', 'Claude stops to ask for permission. Its Notification hook runs rt notify.', true],
-    [1, 2, '⚠ alert', 'The daemon flags the tab. Your phone shows a badge and the question.', true],
-    [2, 3, 'live view', 'You read exactly what Claude is asking, wherever you are.'],
-    [3, 2, 'tap ⏎', 'You pick an option with ↑ ↓ and tap ⏎.'],
-    [2, 1, 'keystrokes', 'Your keystrokes travel back to the Mac over WireGuard.'],
-    [1, 0, 'pty write', 'rt types them into the terminal, just as if you had typed them.'],
-    [0, 2, 'output', 'Claude carries on. Its output streams to your phone and the badge clears.'],
-  ]
-  const body = document.getElementById('seqBody'), list = document.getElementById('seqSteps')
-  for (let i = 0; i < 4; i++) { const l = document.createElement('div'); l.className = 'life'; l.style.left = `${(i + 0.5) * 25}%`; body.append(l) }
-  const rows = steps.map(([a, b, label, text, warn], i) => {
-    const row = document.createElement('div'); row.className = 'seq-row' + (warn ? ' warn' : '')
-    const ar = document.createElement('div'); ar.className = 'arrow ' + (b > a ? 'ltr' : 'rtl')
-    ar.style.left = `${(Math.min(a, b) + 0.5) * 25}%`; ar.style.width = `${Math.abs(b - a) * 25}%`
-    ar.innerHTML = `<span class="num">${i + 1}</span><span class="al">${label}</span>`
-    row.append(ar); body.append(row)
-    const li = document.createElement('li'); li.innerHTML = `<span class="sn">${String(i + 1).padStart(2, '0')}</span><span>${text}</span>`
-    li.addEventListener('click', () => { step = i; paused = true; show(); setTimeout(() => { paused = false }, 6000) })
-    list.append(li)
-    return { row, li }
-  })
-  let step = reduce ? steps.length - 1 : -1, paused = false, running = false
-  function show() {
-    rows.forEach(({ row, li }, i) => {
-      row.classList.toggle('shown', i <= step)
-      row.classList.toggle('now', i === step)
-      li.classList.toggle('now', i === step)
+  // ---------- 1. prefix: each rt command becomes a phone tab ----------
+  ;(() => {
+    const term = $('pfTerm'), tabs = $('pfTabs'), dot = $('pfDot')
+    const cmds = [['rt claude', 'claude', '~/api', '›_'], ['rt npm run dev', 'npm run dev', '~/web', '▲'], ['rt', 'zsh', '~', '$']]
+    const reset = () => { term.innerHTML = ''; tabs.innerHTML = '<li class="empty">no terminals yet</li>' }
+    const addCmd = (i) => {
+      const [cmd, name, dir, ic] = cmds[i]
+      const ln = document.createElement('div'); ln.className = 'ln'
+      ln.innerHTML = `<span class="bl">${dir}</span> <span class="g">❯</span> <span class="tx"></span><span class="cur"></span>`
+      term.append(ln)
+      typeInto(ln.querySelector('.tx'), cmd, 650, () => {
+        ln.querySelector('.cur').remove()
+        const out = document.createElement('div'); out.className = 'ln dim'; out.style.animation = 'popIn .3s'
+        out.textContent = `↳ mirrored · tab "${name}"`; term.append(out)
+        fire(dot, 'fwd', 'blue')
+        setTimeout(() => {
+          tabs.querySelector('.empty')?.remove()
+          const li = document.createElement('li')
+          li.innerHTML = `<span class="ic">${ic}</span><div><b>${name}</b><small>${dir}</small></div><i></i>`
+          tabs.append(li)
+        }, 650)
+      })
+    }
+    scene($('sPrefix'), 10500, [[0, reset], [500, () => addCmd(0)], [3100, () => addCmd(1)], [5700, () => addCmd(2)]],
+      () => { reset(); tabs.innerHTML = cmds.map(([c, n, d, ic]) => `<li><span class="ic">${ic}</span><div><b>${n}</b><small>${d}</small></div><i></i></li>`).join(''); term.innerHTML = cmds.map(([c, n, d]) => `<div class="ln"><span class="bl">${d}</span> <span class="g">❯</span> ${c}</div><div class="ln dim">↳ mirrored · tab "${n}"</div>`).join('') })
+  })()
+
+  // ---------- 2. pipeline packets ----------
+  document.querySelectorAll('.pw').forEach((w, wi) => {
+    const f = w.dataset.f.split('|'), b = w.dataset.b.split('|')
+    const all = [...f.map((t) => ['f', t]), ...b.map((t) => ['b', t])]
+    all.forEach(([k, t], i) => {
+      const el = document.createElement('span'); el.className = 'pkt ' + k; el.textContent = t
+      const n = k === 'f' ? f.length : b.length, idx = k === 'f' ? i : i - f.length
+      el.style.animationDelay = `${-(idx / n) * 3.6 - wi * 0.5 - (k === 'b' ? 1.8 : 0)}s`
+      w.append(el)
     })
-  }
-  show()
-  if (!reduce) {
-    new IntersectionObserver((es) => {
-      if (es[0].isIntersecting && !running) {
-        running = true
-        setInterval(() => {
-          if (paused) return
-          step = step >= steps.length + 1 ? -1 : step + 1 // brief pause on the full diagram, then replay
-          show()
-        }, 1700)
-      }
-    }, { threshold: 0.35 }).observe(document.getElementById('seq'))
-  }
+  })
+
+  // ---------- 3. ask ----------
+  ;(() => {
+    const root = $('sAsk'), dot = $('askDot'), finger = $('askFinger'), screen = $('askPhone'), key = $('askEnter')
+    const prog = [...$('askProg').querySelectorAll('.pi')], bar = $('askProg').querySelector('.rail i')
+    const stepTo = (n) => { prog.forEach((p, i) => p.classList.toggle('on', i < n)); bar.style.width = `${Math.max(0, n - 1) / 3 * 100}%` }
+    const reset = () => { root.classList.remove('st-ask', 'alert', 'done'); finger.classList.remove('on', 'press'); key.classList.remove('tap', 'hot'); stepTo(0); finger.style.left = '60%'; finger.style.top = '110%' }
+    scene(root, 8600, [
+      [0, reset],
+      [700, () => { root.classList.add('st-ask'); stepTo(1) }],
+      [1500, () => fire(dot, 'fwd', 'amber')],
+      [2200, () => { root.classList.add('alert'); stepTo(2); key.classList.add('hot') }],
+      [3300, () => { finger.classList.add('on'); point(finger, screen, key) }],
+      [4200, () => { finger.classList.add('press'); key.classList.add('tap'); stepTo(3) }],
+      [4450, () => { finger.classList.remove('press'); key.classList.remove('tap', 'hot'); fire(dot, 'back', 'green') }],
+      [5200, () => { root.classList.add('done'); finger.classList.remove('on'); stepTo(4) }],
+    ], () => { root.classList.add('st-ask', 'alert', 'done'); stepTo(4) })
+  })()
+
+  // ---------- 4. spawn ----------
+  ;(() => {
+    const root = $('sSpawn'), screen = $('spPhone'), finger = $('spFinger'), sheet = $('spSheet'), dot = $('spDot')
+    const plus = $('spPlus'), dir = $('spDir'), claude = $('spClaude'), go = $('spGo'), ptabs = $('spTabs'), body = $('spBody')
+    const itTabs = $('itTabs'), itBody = $('itBody')
+    const tap = (el, then) => { finger.classList.add('on'); point(finger, screen, el); setTimeout(() => { finger.classList.add('press'); setTimeout(() => { finger.classList.remove('press'); then && then() }, 160) }, 600) }
+    const reset = () => {
+      sheet.classList.remove('up'); dir.classList.remove('sel'); claude.classList.remove('sel'); finger.classList.remove('on', 'press')
+      finger.style.left = '50%'; finger.style.top = '110%'
+      ptabs.innerHTML = '<div class="sp-tab on">web</div><div class="sp-tab">logs</div>'; ptabs.append(plus)
+      body.innerHTML = '<div>$ npm run dev</div><div>▲ ready on :3000</div>'
+      itTabs.innerHTML = '<span class="it-tab on">web</span><span class="it-tab">logs</span>'
+      itBody.innerHTML = '<div class="ln dim">▲ Next.js ready on http://localhost:3000</div><div class="ln dim">○ compiled in 412ms</div>'
+    }
+    scene(root, 10000, [
+      [0, reset],
+      [600, () => tap(plus, () => sheet.classList.add('up'))],
+      [1900, () => tap(dir, () => dir.classList.add('sel'))],
+      [2900, () => tap(claude, () => claude.classList.add('sel'))],
+      [3900, () => tap(go, () => { sheet.classList.remove('up'); finger.classList.remove('on'); fire(dot, 'fwd', 'blue') })],
+      [5200, () => {
+        itTabs.querySelectorAll('.it-tab').forEach((t) => t.classList.remove('on'))
+        const t = document.createElement('span'); t.className = 'it-tab on new'; t.textContent = 'api — rt claude'; itTabs.append(t)
+        itBody.innerHTML = '<div class="ln"><span class="bl">~</span> <span class="g">❯</span> <span class="tx"></span><span class="cur"></span></div>'
+        typeInto(itBody.querySelector('.tx'), 'cd ~/api && rt claude', 900, () => {
+          itBody.querySelector('.cur').remove()
+          itBody.insertAdjacentHTML('beforeend', '<div class="ln or" style="animation: popIn .3s">✻ Claude Code</div><div class="ln dim" style="animation: popIn .3s">~/api · ready</div>')
+          fire(dot, 'back', 'green')
+          setTimeout(() => {
+            ptabs.querySelectorAll('.sp-tab').forEach((t) => t.classList.remove('on'))
+            const pt = document.createElement('div'); pt.className = 'sp-tab on'; pt.textContent = 'api'; ptabs.insertBefore(pt, plus)
+            body.innerHTML = '<div class="or">✻ Claude Code</div><div>~/api · ready</div><div style="color:#ececec">&gt; <span class="cur"></span></div>'
+          }, 650)
+        })
+      }],
+    ], () => { reset() })
+  })()
+
+  // ---------- 5. anywhere ----------
+  ;(() => {
+    const root = $('sAny'), places = [...root.querySelectorAll('.place')], phone = $('anyPhone'), lock = $('anyLock'), mac = $('anyMac')
+    const p = $('anyPath'), g = $('anyPk'), dots = []
+    for (let i = 0; i < 6; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', 3); g.append(c); dots.push(c) }
+    let active = 0, plen = 1, visible = false
+    function layout() {
+      const r = root.getBoundingClientRect(), m = mac.querySelector('.box').getBoundingClientRect(), b = places[active].querySelector('.box').getBoundingClientRect()
+      const x1 = m.left - r.left + m.width / 2, y1 = m.bottom - r.top, x2 = b.left - r.left + b.width / 2, y2 = b.top - r.top
+      const my = (y1 + y2) / 2
+      p.setAttribute('d', `M ${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`)
+      plen = p.getTotalLength()
+      phone.style.left = (b.right - r.left - 22) + 'px'; phone.style.top = (b.top - r.top - 26) + 'px'
+      const mid = p.getPointAtLength(plen / 2); lock.style.left = mid.x + 'px'; lock.style.top = mid.y + 'px'
+    }
+    function go(i) { active = i; places.forEach((pl, j) => pl.classList.toggle('on', j === i)); layout() }
+    layout(); addEventListener('resize', layout)
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting }).observe(root)
+    if (!reduce) setInterval(() => { if (visible) go((active + 1) % places.length) }, 2600)
+    const s0 = performance.now()
+    ;(function anim(now) {
+      if (visible || reduce) dots.forEach((c, i) => { const u = (((now - s0) / 1000) * 0.45 + i / dots.length) % 1, pt = p.getPointAtLength(u * plen); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.setAttribute('fill', i % 2 ? '#22c55e' : '') })
+      if (!reduce) requestAnimationFrame(anim)
+    })(s0)
+  })()
+
+  // ---------- 6. security ----------
+  ;(() => {
+    const root = $('sSec'), rings = [...root.querySelectorAll('.ring')], core = $('secCore'), me = $('secMe'), them = $('secThem'), blocked = $('secBlocked')
+    const mobile = () => innerWidth <= 760
+    const place = (el, left, ms, op = 1) => { el.style.transition = `left ${ms}ms cubic-bezier(.4,0,.2,1), opacity .25s`; el.style.left = left + '%'; el.style.opacity = op }
+    const reset = () => {
+      rings.forEach((r) => r.classList.remove('pass', 'block')); core.classList.remove('on'); blocked.classList.remove('on')
+      me.style.transition = 'none'; me.style.left = '6%'; me.style.opacity = 0
+      them.style.transition = 'none'; them.style.left = '94%'; them.style.opacity = 0
+    }
+    // The outer ring's right edge sits at 50% + radius (in % of width).
+    const edge = () => 50 + (mobile() ? 48 : 23.5)
+    scene(root, 8200, [
+      [0, reset],
+      [300, () => { me.style.opacity = 1; place(me, 50, 2200) }],
+      [650, () => rings[0].classList.add('pass')], [1100, () => rings[1].classList.add('pass')],
+      [1550, () => rings[2].classList.add('pass')], [2000, () => rings[3].classList.add('pass')],
+      [2500, () => { core.classList.add('on'); me.style.opacity = 0 }],
+      [3400, () => { them.style.opacity = 1; place(them, edge() + 2, 1000) }],
+      [4450, () => { rings[0].classList.add('block'); blocked.classList.add('on'); place(them, 96, 700, 0) }],
+      [5600, () => { rings[0].classList.remove('block') }],
+    ], () => { rings.forEach((r) => r.classList.add('pass')); core.classList.add('on') })
+  })()
+
+  // ---------- 7. install ----------
+  ;(() => {
+    const root = $('sInstall'), term = $('inTerm'), cam = $('inCam'), ok = $('inOk'), dot = $('inDot'), qrPhone = $('qrPhone')
+    // A deterministic QR-looking pattern (decorative)
+    const N = 25, bits = []
+    let seed = 7
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) bits.push(rnd() > 0.52)
+    const finder = (cx, cy) => { for (let y = 0; y < 7; y++) for (let x = 0; x < 7; x++) { const on = x === 0 || y === 0 || x === 6 || y === 6 || (x > 1 && x < 5 && y > 1 && y < 5); bits[(cy + y) * N + cx + x] = on } for (let i = -1; i < 8; i++) for (const [xx, yy] of [[cx + i, cy - 1], [cx + i, cy + 7], [cx - 1, cy + i], [cx + 7, cy + i]]) if (xx >= 0 && yy >= 0 && xx < N && yy < N) bits[yy * N + xx] = false }
+    finder(0, 0); finder(N - 7, 0); finder(0, N - 7)
+    const drawQR = (cv) => { const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, N, N); c.fillStyle = '#000'; bits.forEach((b, i) => b && c.fillRect(i % N, Math.floor(i / N), 1, 1)) }
+    drawQR(qrPhone)
+    const lines = [
+      ['brew install --cask tailscale', '<span class="g">🍺 tailscale was successfully installed!</span>'],
+      ['go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest', '<span class="dim">go: downloading remote-term … done</span>'],
+      ['rt claude &', '<span class="g">rt: daemon started · session mirrored</span>'],
+      ['rt url', null],
+    ]
+    let t0 = 0
+    const reset = () => { term.innerHTML = ''; cam.classList.remove('see'); ok.classList.remove('on') }
+    const run = (i, then) => {
+      const [cmd, out] = lines[i]
+      const ln = document.createElement('div'); ln.className = 'ln'
+      ln.innerHTML = '<span class="g">❯</span> <span class="tx"></span><span class="cur"></span>'
+      term.append(ln)
+      typeInto(ln.querySelector('.tx'), cmd, Math.min(1400, cmd.length * 28), () => {
+        ln.querySelector('.cur').remove()
+        if (out) { term.insertAdjacentHTML('beforeend', `<div class="ln" style="animation: popIn .3s">${out}</div>`); then && setTimeout(then, 500) }
+        else {
+          term.insertAdjacentHTML('beforeend', '<div class="ln dim">Open on your phone:</div><div class="ln bl">http://100.84.x.x:7681/#token=…</div>')
+          const cv = document.createElement('canvas'); cv.width = N; cv.height = N; cv.className = 'qr'; drawQR(cv); cv.style.animation = 'popIn .4s'
+          term.append(cv)
+          then && setTimeout(then, 300)
+        }
+      })
+    }
+    scene(root, 11500, [
+      [0, reset],
+      [400, () => run(0, () => run(1, () => run(2, () => run(3, () => {
+        fire(dot, 'fwd', 'blue')
+        setTimeout(() => cam.classList.add('see'), 700)
+        setTimeout(() => ok.classList.add('on'), 1900)
+      }))))],
+    ], () => { reset(); ok.classList.add('on') })
+  })()
 })()
 </script>
 </body>
