@@ -92,6 +92,7 @@
   .panel > * { position: relative; z-index: 1; }
   .panel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--px, 50%) var(--py, -300px), var(--accent-soft), transparent 65%); opacity: 0; transition: opacity .3s; }
   .panel:hover::after { opacity: 1; }
+  svg.ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
   .ctrls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
   .ctrls .btn { height: 38px; font-size: 13.5px; background: var(--card); }
   .ctrls .btn:active { transform: scale(.97); }
@@ -244,6 +245,7 @@
   .pkt { position: absolute; top: 46px; left: 0; transform: translate(-50%, -50%); padding: 2px 7px; border-radius: 6px; font: 500 10.5px var(--mono); white-space: nowrap; animation: px 3.6s linear infinite; }
   .pkt.f { top: 32px; background: var(--accent); color: #fff; }
   .pkt.b { top: 60px; background: #22c55e; color: #052e14; animation-direction: reverse; }
+  .pw.enc .pkt::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 4px; vertical-align: -1px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") center / contain no-repeat; }
   .pkt.one { z-index: 3; animation-iteration-count: 1; animation-duration: .9s; animation-fill-mode: both; box-shadow: 0 0 0 4px var(--accent-soft), 0 0 18px var(--accent); font-weight: 700; }
   .pkt.b.one { box-shadow: 0 0 0 4px rgb(34 197 94 / .2), 0 0 18px #22c55e; }
   @keyframes px { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
@@ -273,7 +275,9 @@
   .prog .rail { position: absolute; left: 12.5%; right: 12.5%; top: 17px; height: 2px; background: var(--line-2); border-radius: 2px; }
   .prog .rail i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); border-radius: 2px; transition: width .5s ease; }
   .pi { text-align: center; font: 500 12px var(--mono); color: var(--faint); transition: color .3s; position: relative; }
-  .pi .c { width: 36px; height: 36px; margin: 0 auto 8px; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 1px solid var(--line-2); font-size: 15px; transition: all .3s; }
+  .pi .c { width: 36px; height: 36px; margin: 0 auto 8px; display: grid; place-items: center; border-radius: 50%; background: var(--card); border: 1px solid var(--line-2); color: var(--faint); transition: all .3s; }
+  .pi .c svg.ic { width: 16px; height: 16px; }
+  .pi.on .c { color: var(--accent); }
   .pi.on { color: var(--text); }
   .pi.on .c { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-soft); }
 
@@ -311,12 +315,15 @@
   .places { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; }
   .place { width: 30%; text-align: center; transition: opacity .3s; opacity: .5; }
   .place .box { height: 96px; display: grid; place-items: center; border-radius: 16px; background: var(--card); border: 1px solid var(--line-2); font-size: 34px; transition: all .35s; position: relative; }
+  .place .box svg.ic { width: 30px; height: 30px; stroke-width: 1.5; color: var(--muted); transition: color .35s; }
   .place.on { opacity: 1; }
+  .place.on .box svg.ic { color: var(--accent); }
   .place.on .box { border-color: var(--accent); box-shadow: 0 0 0 6px var(--accent-soft); }
   .any-phone { position: absolute; z-index: 3; width: 28px; height: 48px; border-radius: 8px; background: #0c0c0e; box-shadow: 0 0 0 1.5px #8c8f96, 0 8px 18px rgb(0 0 0 / .35); transition: left .7s cubic-bezier(.3,.7,.2,1), top .7s cubic-bezier(.3,.7,.2,1); }
   .any-phone::before { content: ''; position: absolute; inset: 3px; border-radius: 5px; background: linear-gradient(160deg, #1d3b7a, #0b0c10); }
   .any-phone::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgb(34 197 94 / .25); }
-  .any-lock { position: absolute; z-index: 2; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--line-2); font: 500 11px var(--mono); white-space: nowrap; transform: translate(-50%, -50%); transition: left .7s cubic-bezier(.3,.7,.2,1), top .7s cubic-bezier(.3,.7,.2,1); }
+  .any-lock svg.ic { width: 12px; height: 12px; color: var(--ok); }
+  .any-lock { display: inline-flex; align-items: center; gap: 6px; position: absolute; z-index: 2; padding: 5px 10px; border-radius: 99px; background: var(--card); border: 1px solid var(--line-2); font: 500 11px var(--mono); white-space: nowrap; transform: translate(-50%, -50%); transition: left .7s cubic-bezier(.3,.7,.2,1), top .7s cubic-bezier(.3,.7,.2,1); }
 
   /* ---------- 6. security ---------- */
   .rings { position: relative; width: 100%; max-width: 900px; aspect-ratio: 2 / 1; }
@@ -331,6 +338,7 @@
   .core.on { border-color: var(--ok); box-shadow: 0 0 0 8px rgb(34 197 94 / .14); }
   .core.on svg { color: var(--ok); }
   .pk { position: absolute; top: 50%; z-index: 3; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 99px; font: 600 11px var(--mono); white-space: nowrap; transform: translate(-50%, -50%); opacity: 0; }
+  .pk svg.ic { width: 12px; height: 12px; stroke-width: 2.2; }
   .pk.me { background: #22c55e; color: #052e14; }
   .pk.them { background: var(--bad); color: #fff; }
   .blocked { position: absolute; top: 34%; left: 77%; transform: translateX(-50%); font: 700 12px var(--mono); color: var(--bad); opacity: 0; transition: opacity .2s; }
@@ -507,11 +515,11 @@
         <div class="pn"><div class="box"><span class="glyph">rt</span></div><b>Wrapper</b><small>copies every byte</small></div>
         <div class="pw" data-f="output|title" data-b="keys"><span class="wl">unix socket</span></div>
         <div class="pn hi"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div><b>Daemon</b><small>sessions · history · auth</small></div>
-        <div class="pw" data-f="🔒 output|🔒 ⚠ alert" data-b="🔒 ⏎"><span class="wl">WireGuard</span></div>
+        <div class="pw enc" data-f="output|alert" data-b="⏎"><span class="wl">WireGuard</span></div>
         <div class="pn"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><b>Phone</b><small>anywhere</small></div>
       </div>
       <div class="legend"><span><i style="background: var(--accent)"></i>to your phone</span><span><i style="background: #22c55e"></i>back to your Mac</span></div>
-      <div class="ctrls"><button class="btn" id="pipeOut">✻ Claude prints a line</button><button class="btn" id="pipeKey">👆 Press ⏎ on your phone</button></div>
+      <div class="ctrls"><button class="btn" id="pipeOut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>Claude prints a line</button><button class="btn" id="pipeKey"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>Press ⏎ on your phone</button></div>
     </div>
   </section>
 
@@ -543,7 +551,7 @@
         </div></div>
       </div>
       <div class="prog" id="askProg"><div class="rail"><i></i></div>
-        <div class="pi"><div class="c">⚠️</div>Asks</div><div class="pi"><div class="c">📳</div>Alerts</div><div class="pi"><div class="c">👆</div>You tap</div><div class="pi"><div class="c">✅</div>Done</div>
+        <div class="pi"><div class="c"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></div>Asks</div><div class="pi"><div class="c"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/><path d="M22 8c0-2.3-.8-4.3-2-6"/></svg></div>Alerts</div><div class="pi"><div class="c"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg></div>You tap</div><div class="pi"><div class="c"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>Done</div>
       </div>
     </div>
   </section>
@@ -580,12 +588,12 @@
         <svg aria-hidden="true"><path id="anyPath" /><g id="anyPk"></g></svg>
         <div class="any-mac" id="anyMac"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></div><b>Your Mac</b><small>at home</small></div>
         <div class="places">
-          <div class="place on"><div class="box">☕</div><b>Café</b><small>Wi-Fi</small></div>
-          <div class="place"><div class="box">🚆</div><b>Train</b><small>5G</small></div>
-          <div class="place"><div class="box">🏢</div><b>Office</b><small>guest Wi-Fi</small></div>
+          <div class="place on"><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg></div><b>Café</b><small>Wi-Fi</small></div>
+          <div class="place"><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg></div><b>Train</b><small>5G</small></div>
+          <div class="place"><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg></div><b>Office</b><small>guest Wi-Fi</small></div>
         </div>
         <div class="any-phone" id="anyPhone"></div>
-        <div class="any-lock" id="anyLock">🔒 encrypted</div>
+        <div class="any-lock" id="anyLock"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>encrypted</div>
       </div>
     </div>
   </section>
@@ -600,11 +608,11 @@
         <div class="ring r3"><span class="rl">peer check</span></div>
         <div class="ring r4"><span class="rl">128-bit token</span></div>
         <div class="core" id="secCore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2.5"/><path d="M6 9l3 3-3 3M12 15h5"/></svg></div>
-        <span class="pk me" id="secMe">📱 your phone</span>
-        <span class="pk them" id="secThem">🌐 stranger</span>
+        <span class="pk me" id="secMe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>your phone</span>
+        <span class="pk them" id="secThem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>stranger</span>
         <span class="blocked" id="secBlocked">403 blocked</span>
       </div>
-      <div class="ctrls"><button class="btn" id="secBtnMe">📱 Connect from my phone</button><button class="btn" id="secBtnThem">🌐 Try as a stranger</button></div>
+      <div class="ctrls"><button class="btn" id="secBtnMe"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/></svg>Connect from my phone</button><button class="btn" id="secBtnThem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>Try as a stranger</button></div>
     </div>
   </section>
 
@@ -829,8 +837,8 @@
         w.append(el); setTimeout(() => el.remove(), (i * 0.75 + 1.1) * 1000)
       })
     }
-    $('pipeOut').addEventListener('click', () => shot('f', ['✻ hello', 'output', '🔒 output']))
-    $('pipeKey').addEventListener('click', () => shot('b', ['🔒 ⏎', 'keys', '⏎']))
+    $('pipeOut').addEventListener('click', () => shot('f', ['✻ hello', 'output', 'output']))
+    $('pipeKey').addEventListener('click', () => shot('b', ['⏎', 'keys', '⏎']))
   })()
 
   // ---------- playground ----------
@@ -1117,7 +1125,7 @@
     const drawQR = (cv) => { const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, N, N); c.fillStyle = '#000'; bits.forEach((b, i) => b && c.fillRect(i % N, Math.floor(i / N), 1, 1)) }
     drawQR(qrPhone)
     const lines = [
-      ['brew install --cask tailscale', '<span class="g">🍺 tailscale was successfully installed!</span>'],
+      ['brew install --cask tailscale', '<span class="bl">==&gt;</span> <span class="g">tailscale was successfully installed!</span>'],
       ['go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest', '<span class="dim">go: downloading remote-term … done</span>'],
       ['rt claude &', '<span class="g">rt: daemon started · session mirrored</span>'],
       ['rt url', null],
