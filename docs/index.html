@@ -36,13 +36,21 @@
   main, footer { overflow-x: clip; }
   ::selection { background: var(--accent); color: #fff; }
 
-  .col { max-width: 1160px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .col { position: relative; max-width: 1320px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: var(--bg); }
+  .col::before, .col::after { content: ''; position: absolute; top: -200px; width: 1px; height: 200px; background: linear-gradient(transparent, var(--accent), transparent); animation: streak 9s linear infinite; z-index: 3; pointer-events: none; }
+  .col::before { left: -1px; } .col::after { right: -1px; animation-delay: -4.5s; }
+  @keyframes streak { to { top: 100%; } }
+  .bgdots, .bgspot { position: fixed; inset: 0; z-index: 0; pointer-events: none; background-image: radial-gradient(circle at 1px 1px, var(--dot) 1.1px, transparent 0); background-size: 22px 22px; }
+  .bgdots { --dot: color-mix(in srgb, var(--text) 11%, transparent); }
+  .bgspot { --dot: var(--accent); -webkit-mask-image: radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 70%); mask-image: radial-gradient(280px circle at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 70%); }
+  main, footer, nav { position: relative; z-index: 1; }
+  nav { position: sticky; }
   .band { border-top: 1px solid var(--line); position: relative; }
   .band::before, .band::after { content: '+'; position: absolute; top: -11px; font: 300 18px/1 var(--mono); color: var(--line-2); z-index: 2; }
   .band::before { left: -6px; } .band::after { right: -6px; }
 
   nav { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-  .nav-in { max-width: 1160px; margin: 0 auto; height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 3vw, 28px); }
+  .nav-in { max-width: 1320px; margin: 0 auto; height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(20px, 3vw, 28px); }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; }
   .logo { width: 24px; height: 24px; }
   .nav-links { display: flex; gap: 2px; align-items: center; }
@@ -82,6 +90,11 @@
   .panel { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--frame); padding: clamp(22px, 4vw, 52px) clamp(14px, 3vw, 44px); min-height: 460px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .panel::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 44px 44px; opacity: .45; -webkit-mask-image: radial-gradient(ellipse 65% 70% at 50% 45%, #000, transparent 78%); mask-image: radial-gradient(ellipse 65% 70% at 50% 45%, #000, transparent 78%); pointer-events: none; }
   .panel > * { position: relative; z-index: 1; }
+  .panel::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(420px circle at var(--px, 50%) var(--py, -300px), var(--accent-soft), transparent 65%); opacity: 0; transition: opacity .3s; }
+  .panel:hover::after { opacity: 1; }
+  .ctrls { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
+  .ctrls .btn { height: 38px; font-size: 13.5px; background: var(--card); }
+  .ctrls .btn:active { transform: scale(.97); }
   .split { display: flex; align-items: center; justify-content: center; width: 100%; }
 
   /* dark device primitives (devices stay dark in both themes) */
@@ -122,7 +135,7 @@
   /* ---------- hero product shot ---------- */
   .shot { margin: 48px clamp(12px, 3vw, 28px) 0; padding: 0; min-height: 0; }
   .scene { position: relative; width: 100%; height: calc(720px * var(--s, .9)); perspective: 2000px; perspective-origin: 50% 0; }
-  .stage { position: absolute; left: 50%; top: calc(36px * var(--s, .9)); width: 1160px; height: 700px; text-align: left; transform-origin: 50% 0; transform-style: preserve-3d; transform: translateX(-50%) scale(var(--s, .9)) rotateX(var(--rx, 8deg)); }
+  .stage { position: absolute; left: 50%; top: calc(36px * var(--s, .9)); width: 1160px; height: 700px; text-align: left; transform-origin: 50% 0; transform-style: preserve-3d; transform: translateX(-50%) scale(var(--s, .9)) rotateX(var(--rx, 8deg)) rotateY(var(--ry, 0deg)); }
   .mac { position: absolute; left: 20px; top: 20px; width: 820px; }
   .mac-lid { position: relative; margin: 0 auto; width: 760px; height: 486px; padding: 13px 13px 22px; border-radius: 24px 24px 6px 6px; background: linear-gradient(180deg, #16171a, #0b0b0d); box-shadow: inset 0 0 0 1.5px #45484e, inset 0 0 0 3px #0b0b0d, 0 0 0 1px #26282c, 0 40px 80px -30px rgb(0 0 0 / .55); }
   .mac-notch { position: absolute; top: 13px; left: 50%; width: 120px; height: 18px; transform: translateX(-50%); background: #0b0b0d; border-radius: 0 0 10px 10px; z-index: 3; }
@@ -166,6 +179,43 @@
   .link path { fill: none; stroke: var(--wire, #3b82f6); stroke-opacity: .5; stroke-width: 1.5; stroke-dasharray: 2 6; }
   .link circle.o { fill: var(--wire, #3b82f6); } .link circle.i { fill: #22c55e; }
 
+  /* ---------- playground ---------- */
+  .play-lap { width: min(560px, 100%); }
+  .play-lap .mt-body { height: 360px; min-height: 0; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .play-phone { width: 280px; height: 574px; }
+  .play .ptabs { gap: 4px; }
+  .play .ptab { cursor: pointer; padding: 5px 6px; }
+  .play .ptab:hover { border-color: #3a4256; }
+  .play .padd { cursor: pointer; }
+  .play .padd:hover { background: rgb(59 130 246 / .15); }
+  .play-pterm { flex: 1; min-height: 0; padding: 8px 10px; font: 10.2px/1.6 var(--mono); overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+  .play .ask { margin: 6px 0 2px; padding: 7px 9px; }
+  .opt { cursor: pointer; border-radius: 4px; }
+  .opt:hover { background: rgb(59 130 246 / .12); }
+  .spin { display: inline-block; animation: spin 1.1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sugg { display: flex; gap: 5px; padding: 6px 8px; overflow-x: auto; scrollbar-width: none; background: #12141a; border-top: 1px solid #1d1f26; }
+  .sugg button { flex-shrink: 0; padding: 4px 9px; border-radius: 99px; border: 1px solid #2c3040; background: #0b0c10; color: #cfd3dc; font: 500 10px var(--mono); cursor: pointer; }
+  .sugg button:hover { border-color: #3b82f6; color: #b9d3ff; }
+  button.key { cursor: pointer; color: #ececec; padding: 0; height: 30px; font: 600 10.5px -apple-system, var(--sans); }
+  button.key:hover { border-color: #3a4256; }
+  button.key.tap { background: #3b82f6; border-color: #3b82f6; }
+  .play .compose { padding-bottom: 22px; }
+  .play .compose input { flex: 1; min-width: 0; height: 30px; border-radius: 8px; border: 1px solid #262a35; background: #0b0c10; color: #ececec; font: 12px -apple-system, var(--sans); padding: 0 9px; outline: none; }
+  .play .compose input:focus { border-color: #3b82f6; }
+  .play .compose .send { border: 0; height: 30px; cursor: pointer; }
+  @media (pointer: coarse) { .play .compose input { font-size: 16px; } }
+  .play .chip { cursor: pointer; }
+  .sheet .row { display: flex; gap: 6px; margin-top: 12px; }
+  .sheet .row > div { flex: 1; margin-top: 0; cursor: pointer; }
+  .sheet .cancel { height: 30px; border-radius: 8px; border: 1px solid #2c3040; display: grid; place-items: center; font: 600 11px -apple-system, var(--sans); color: #ececec; }
+  .hint { position: absolute; left: 50%; top: -50px; z-index: 9; white-space: nowrap; padding: 7px 13px; border-radius: 99px; background: var(--accent); color: #fff; font: 600 12.5px var(--sans); box-shadow: 0 8px 24px rgb(59 130 246 / .4); transform: translateX(-50%); animation: bob 1.6s ease-in-out infinite; transition: opacity .3s; pointer-events: none; }
+  .hint::after { content: ''; position: absolute; left: 50%; bottom: -5px; margin-left: -5px; border: 5px solid transparent; border-bottom: 0; border-top-color: var(--accent); }
+  .hint.off { opacity: 0; }
+  @keyframes bob { 50% { transform: translateX(-50%) translateY(-4px); } }
+  .mp.buzz { animation: shake .5s ease; }
+  .w2 .tv.p { opacity: 0; }
+
   /* ---------- 1. prefix ---------- */
   .tabs-list { list-style: none; margin: 0; padding: 0 10px; display: grid; gap: 7px; }
   .large-t { padding: 4px 16px 10px; font: 700 21px -apple-system, var(--sans); letter-spacing: -0.02em; }
@@ -194,6 +244,8 @@
   .pkt { position: absolute; top: 46px; left: 0; transform: translate(-50%, -50%); padding: 2px 7px; border-radius: 6px; font: 500 10.5px var(--mono); white-space: nowrap; animation: px 3.6s linear infinite; }
   .pkt.f { top: 32px; background: var(--accent); color: #fff; }
   .pkt.b { top: 60px; background: #22c55e; color: #052e14; animation-direction: reverse; }
+  .pkt.one { z-index: 3; animation-iteration-count: 1; animation-duration: .9s; animation-fill-mode: both; box-shadow: 0 0 0 4px var(--accent-soft), 0 0 18px var(--accent); font-weight: 700; }
+  .pkt.b.one { box-shadow: 0 0 0 4px rgb(34 197 94 / .2), 0 0 18px #22c55e; }
   @keyframes px { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
   @keyframes py { 0% { top: 16%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { top: 84%; opacity: 0; } }
   .legend { display: flex; gap: 22px; justify-content: center; margin-top: 40px; font: 12px var(--mono); color: var(--muted); }
@@ -346,6 +398,7 @@
 </style>
 </head>
 <body>
+<div class="bgdots" aria-hidden="true"></div><div class="bgspot" aria-hidden="true"></div>
 
 <nav>
   <div class="nav-in">
@@ -401,6 +454,37 @@
     </div>
   </section>
 
+  <!-- PLAYGROUND -->
+  <section class="band chapter" id="try">
+    <div class="head reveal"><span class="n">00</span><h2>Try it. This phone works.</h2></div>
+    <div class="panel reveal play" id="play">
+      <div class="split">
+        <div class="mt play-lap"><div class="mt-bar"><span class="lights"><i></i><i></i><i></i></span><span class="t" id="plTitle">~/api — rt claude</span><span class="live"><b></b>MIRRORED</span></div>
+          <div class="it-tabs" id="plLapTabs"></div>
+          <div class="mt-body" id="plLap"></div>
+        </div>
+        <div class="w2" id="plWire"></div>
+        <div class="mp play-phone" id="plMp">
+          <div class="hint" id="plHint">Try it: tap a suggestion</div>
+          <div class="mp-s"><div class="isl"></div><div class="stat"><span>9:41</span><span class="bat"></span></div>
+            <div class="ptabs" id="plTabs"></div>
+            <div class="pbanner" id="plBanner">⚠ Claude needs your permission</div>
+            <div class="play-pterm" id="plTerm"></div>
+            <div class="sugg" id="plSugg"></div>
+            <div class="keys" id="plKeys"><button type="button" class="key" data-k="esc">Esc</button><button type="button" class="key" data-k="tab">Tab</button><button type="button" class="key" data-k="up">↑</button><button type="button" class="key" data-k="down">↓</button><button type="button" class="key" data-k="enter">⏎</button><button type="button" class="key" data-k="ctrlc">^C</button></div>
+            <form class="compose" id="plForm" autocomplete="off"><input id="plInput" placeholder="Type and send…" aria-label="Type a message or command" /><button class="send" type="submit">Send</button></form>
+            <div class="sheet" id="plSheet"><h5>New terminal</h5>
+              <div class="lb">FOLDER</div><div class="chips" id="plDirs"></div>
+              <div class="lb">RUN</div><div class="chips" id="plRuns"></div>
+              <div class="row"><div class="cancel" id="plCancel">Cancel</div><div class="go" id="plStart">Start</div></div>
+            </div>
+            <div class="hb"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 1 PREFIX -->
   <section class="band chapter" id="prefix">
     <div class="head reveal"><span class="n">01</span><h2>Put <span style="font-family: var(--mono)">rt</span> in front. That's it.</h2></div>
@@ -427,6 +511,7 @@
         <div class="pn"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><b>Phone</b><small>anywhere</small></div>
       </div>
       <div class="legend"><span><i style="background: var(--accent)"></i>to your phone</span><span><i style="background: #22c55e"></i>back to your Mac</span></div>
+      <div class="ctrls"><button class="btn" id="pipeOut">✻ Claude prints a line</button><button class="btn" id="pipeKey">👆 Press ⏎ on your phone</button></div>
     </div>
   </section>
 
@@ -491,7 +576,7 @@
   <section class="band chapter">
     <div class="head reveal"><span class="n">05</span><h2>Works from anywhere.</h2></div>
     <div class="panel reveal">
-      <div class="any" id="sAny">
+      <div class="any" id="sAny" title="Click a place">
         <svg aria-hidden="true"><path id="anyPath" /><g id="anyPk"></g></svg>
         <div class="any-mac" id="anyMac"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></div><b>Your Mac</b><small>at home</small></div>
         <div class="places">
@@ -519,6 +604,7 @@
         <span class="pk them" id="secThem">🌐 stranger</span>
         <span class="blocked" id="secBlocked">403 blocked</span>
       </div>
+      <div class="ctrls"><button class="btn" id="secBtnMe">📱 Connect from my phone</button><button class="btn" id="secBtnThem">🌐 Try as a stranger</button></div>
     </div>
   </section>
 
@@ -585,17 +671,21 @@
 
   // ---------- scene runner: plays a timeline while visible, loops ----------
   function scene(root, total, frames, finalState) {
-    if (reduce) { finalState && finalState(); return }
+    const ctl = { manual: false, stop() {} }
+    if (reduce) { finalState && finalState(); return ctl }
     let timers = [], active = false
     const play = () => {
+      if (ctl.manual) return
       frames.forEach(([at, fn]) => timers.push(setTimeout(fn, at)))
       timers.push(setTimeout(play, total))
     }
     const stop = () => { timers.forEach(clearTimeout); timers = [] }
+    ctl.stop = () => { ctl.manual = true; stop() }
     new IntersectionObserver(([e]) => {
       if (e.isIntersecting && !active) { active = true; play() }
       else if (!e.isIntersecting && active) { active = false; stop() }
     }, { threshold: 0.3 }).observe(root)
+    return ctl
   }
   function fire(dot, cls, color) {
     dot.className = 'tv ' + color
@@ -617,14 +707,25 @@
 
   // ---------- hero product shot ----------
   const sceneEl = $('scene'), stage = $('stage')
-  const fit = () => sceneEl.style.setProperty('--s', Math.min(0.92, (sceneEl.clientWidth - 24) / 1220).toFixed(4))
+  const fit = () => sceneEl.style.setProperty('--s', Math.min(1, (sceneEl.clientWidth - 24) / 1220).toFixed(4))
   fit(); addEventListener('resize', fit)
-  let rx = 8
+  let rx = 8, ry = 0, mx = 0, my = 0
+  addEventListener('pointermove', (e) => {
+    mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5
+    document.documentElement.style.setProperty('--mx', e.clientX + 'px')
+    document.documentElement.style.setProperty('--my', e.clientY + 'px')
+  }, { passive: true })
+  document.querySelectorAll('.panel').forEach((p) => p.addEventListener('pointermove', (e) => {
+    const r = p.getBoundingClientRect()
+    p.style.setProperty('--px', (e.clientX - r.left) + 'px'); p.style.setProperty('--py', (e.clientY - r.top) + 'px')
+  }, { passive: true }))
   ;(function tilt() {
     const r = sceneEl.getBoundingClientRect()
     const p = Math.max(0, Math.min(1, 1 - (r.top + r.height * 0.2) / innerHeight))
-    rx += ((reduce ? 0 : 10 * (1 - p)) - rx) * 0.1
+    rx += ((reduce ? 0 : 10 * (1 - p) - my * 6) - rx) * 0.08
+    ry += ((reduce ? 0 : mx * 9) - ry) * 0.08
     stage.style.setProperty('--rx', rx.toFixed(2) + 'deg')
+    stage.style.setProperty('--ry', ry.toFixed(2) + 'deg')
     requestAnimationFrame(tilt)
   })()
   const LOOP = 14
@@ -717,6 +818,175 @@
     })
   })
 
+  // ---------- 2b. pipeline buttons: one-shot packets ----------
+  ;(() => {
+    const wires = [...document.querySelectorAll('.pw')]
+    const shot = (k, labels) => {
+      const order = k === 'f' ? wires : [...wires].reverse()
+      order.forEach((w, i) => {
+        const el = document.createElement('span'); el.className = `pkt ${k} one`; el.textContent = labels[i]
+        el.style.animationDelay = (i * 0.75) + 's'
+        w.append(el); setTimeout(() => el.remove(), (i * 0.75 + 1.1) * 1000)
+      })
+    }
+    $('pipeOut').addEventListener('click', () => shot('f', ['✻ hello', 'output', '🔒 output']))
+    $('pipeKey').addEventListener('click', () => shot('b', ['🔒 ⏎', 'keys', '⏎']))
+  })()
+
+  // ---------- playground ----------
+  ;(() => {
+    const lapTabs = $('plLapTabs'), lap = $('plLap'), title = $('plTitle'), tabsEl = $('plTabs'), banner = $('plBanner'), term = $('plTerm')
+    const sugg = $('plSugg'), form = $('plForm'), input = $('plInput'), sheet = $('plSheet'), wire = $('plWire'), hint = $('plHint'), mp = $('plMp')
+    const S = {}
+    let order = ['api', 'web', 'logs'], cur = 'api', touched = false, visible = false
+    const mk = (id, name, sub, dir, kind, lines) => (S[id] = { id, name, sub, dir, kind, lines, waiting: false, sel: 0, busy: false, running: kind === 'web', timers: [] })
+    mk('api', 'api', 'claude', '~/api', 'claude', ['<span class="g">$</span> rt claude', '<span class="or">✻ Claude Code</span> <span class="dim">~/api</span>', ''])
+    mk('web', 'web', 'npm run dev', '~/web', 'web', ['<span class="g">$</span> rt npm run dev', '<span class="dim">▲ Next.js 15 · ready on http://localhost:3000</span>'])
+    mk('logs', 'logs', 'zsh', '~', 'zsh', ['<span class="g">$</span> rt', ''])
+    const pkt = (cls, color) => { const d = document.createElement('span'); d.className = `tv p ${color}`; wire.append(d); void d.offsetWidth; d.classList.add(cls); setTimeout(() => d.remove(), 800) }
+    const out = () => pkt('fwd', 'blue'), inp = () => pkt('back', 'green')
+    const later = (id, ms, fn) => S[id].timers.push(setTimeout(fn, ms))
+    const cancel = (id) => { S[id].timers.forEach(clearTimeout); S[id].timers = [] }
+    function push(id, ...ls) {
+      const s = S[id]; if (!s) return
+      s.lines.push(...ls)
+      if (s.lines.length > 80) s.lines.splice(0, s.lines.length - 80)
+      if (id === cur) out()
+      render()
+    }
+    const buzz = () => { mp.classList.remove('buzz'); void mp.offsetWidth; mp.classList.add('buzz') }
+    const opts = ['Yes', "Yes, don't ask again", 'No']
+    const askBox = (s) => `<div class="ask"><div class="q">${s.q}</div>${opts.map((o, i) => `<div class="o opt${i === s.sel ? ' sel' : ''}" data-o="${i}">${i === s.sel ? '❯' : ' '} ${i + 1}. ${o}</div>`).join('')}</div>`
+    function render() {
+      const s = S[cur]
+      tabsEl.innerHTML = order.map((id) => `<div class="ptab${id === cur ? ' on' : ''}" data-id="${id}"><b>${esc(S[id].name)}</b><span>${esc(S[id].sub)}</span>${S[id].waiting ? '<i class="wd" style="display:block"></i>' : ''}</div>`).join('') + '<div class="padd" data-plus="1" title="New terminal">+</div>'
+      lapTabs.innerHTML = order.map((id) => `<span class="it-tab${id === cur ? ' on' : ''}${S[id].fresh ? ' new' : ''}">${esc(S[id].name)}${S[id].waiting ? ' <span style="color:#f5a524">●</span>' : ''}</span>`).join('')
+      order.forEach((id) => { S[id].fresh = false })
+      title.textContent = `${s.dir} — rt ${s.kind === 'zsh' ? '' : s.sub}`.trim()
+      const body = s.lines.map((l) => `<div class="ln">${l || '&nbsp;'}</div>`).join('')
+      let tail = ''
+      if (s.waiting) tail = askBox(s)
+      else if (s.busy) tail = `<div class="ln or"><span class="spin">✻</span> ${s.busyText}</div>`
+      else if (s.kind === 'claude') tail = '<div class="ln"><span class="bl">&gt;</span> <span class="cur"></span></div>'
+      else if (s.kind === 'zsh' || !s.running) tail = `<div class="ln"><span class="bl">${esc(s.dir)}</span> <span class="g">❯</span> <span class="cur"></span></div>`
+      lap.innerHTML = body + tail
+      term.innerHTML = body + tail
+      banner.style.display = s.waiting ? 'block' : 'none'
+      const sg = s.waiting ? [] : s.kind === 'claude' ? (s.busy ? [] : ['add rate limiting', 'fix the failing test', 'write a README']) : s.kind === 'zsh' ? ['ls', 'git status', 'whoami', 'date'] : s.running ? ['^C to stop it'] : ['npm run dev']
+      sugg.innerHTML = sg.map((t) => `<button type="button" data-s="${t}">${t}</button>`).join('')
+      sugg.style.display = sg.length ? 'flex' : 'none'
+      const anyWait = order.some((id) => S[id].waiting)
+      hint.textContent = s.waiting ? 'Pick with ↑ ↓, then tap ⏎' : anyWait ? 'A tab needs you ⚠' : touched ? '' : 'Try it: tap a suggestion ↓'
+      hint.classList.toggle('off', !hint.textContent)
+    }
+    function claudeRun(id, text) {
+      const s = S[id], t = text.toLowerCase()
+      push(id, `<span class="bl">&gt;</span> ${esc(text)}`)
+      s.busy = true; s.busyText = 'Thinking…'; render()
+      const plan = t.includes('test') ? ['● Read internal/api/limit_test.go', '● Update internal/api/limit.go  +6 −2', 'go test ./...']
+        : t.includes('readme') ? ['● Read cmd/rt/main.go', '● Write README.md  +120', 'git add README.md']
+        : ['● Read internal/api/router.go', '● Update internal/api/limit.go  +84 −12', 'go test ./...']
+      later(id, 900, () => { s.busyText = 'Working…'; push(id, `<span class="dim">${plan[0]}</span>`) })
+      later(id, 1700, () => push(id, `<span class="dim">${plan[1]}</span>`))
+      later(id, 2500, () => { s.busy = false; s.waiting = true; s.sel = 0; s.cmd = plan[2]; s.q = `Claude wants to run:  ${plan[2]}`; render(); if (id === cur) { out(); buzz() } })
+    }
+    function answer(id) {
+      const s = S[id]; if (!s.waiting) return
+      const sel = s.sel; s.waiting = false
+      if (sel === 2) { push(id, '<span class="dim">↳ No. Okay, what should I do instead?</span>', ''); return }
+      push(id, `<span class="g">↳ ${opts[sel]}</span>`)
+      s.busy = true; s.busyText = 'Running…'; render()
+      later(id, 800, () => push(id, `<span class="dim">● Bash ${esc(s.cmd)}</span>`))
+      later(id, 1600, () => { s.busy = false; push(id, s.cmd.startsWith('git') ? '<span class="g">✓ README.md staged</span>' : '<span class="g">✓ ok  api  0.41s   42 tests passed</span>', '● Done.', '') })
+    }
+    function zsh(id, cmd) {
+      const s = S[id], c = cmd.trim(), [w, ...rest] = c.split(/\s+/)
+      push(id, `<span class="bl">${esc(s.dir)}</span> <span class="g">❯</span> ${esc(c)}`)
+      const r = { ls: 'README.md  cmd  docs  go.mod  ui', pwd: '/Users/you' + s.dir.slice(1), whoami: 'you', date: new Date().toString().slice(0, 24), help: 'try: ls · pwd · git status · whoami · date · echo · clear' }
+      if (c === 'clear') { s.lines = []; render(); return }
+      if (c === 'git status') return push(id, 'On branch main', '<span class="g">nothing to commit, working tree clean</span>')
+      if (w === 'echo') return push(id, esc(rest.join(' ')))
+      if (w === 'claude' || c === 'rt claude') return push(id, '<span class="dim">tip: tap + and choose Claude</span>')
+      if (c === 'npm run dev' && s.kind === 'web') { s.running = true; return push(id, '<span class="dim">▲ Next.js 15 · ready on http://localhost:3000</span>') }
+      if (r[w]) return push(id, esc(r[w]))
+      push(id, `<span class="dim">zsh: command not found: ${esc(w)}</span>`)
+    }
+    function ctrlC() {
+      const s = S[cur]
+      if (s.kind === 'web' && s.running) { s.running = false; push(cur, '^C', '<span class="dim">server stopped</span>') }
+      else if (s.busy || s.waiting) { cancel(cur); s.busy = false; s.waiting = false; push(cur, '<span class="am">^C · interrupted</span>') }
+      else push(cur, '^C')
+    }
+    function send(text) {
+      touched = true; inp()
+      const s = S[cur]
+      if (text === '^C to stop it') return ctrlC()
+      if (s.kind === 'claude') {
+        if (s.busy || s.waiting) return push(cur, '<span class="dim">(Claude is busy. Answer the prompt or press Esc)</span>')
+        return claudeRun(cur, text)
+      }
+      if (s.kind === 'web' && s.running) return push(cur, '<span class="dim">(server is running · press ^C first)</span>')
+      zsh(cur, text)
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); const t = input.value.trim(); if (!t) return; input.value = ''; send(t) })
+    sugg.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) send(b.dataset.s) })
+    term.addEventListener('click', (e) => { const o = e.target.closest('.opt'); if (o && S[cur].waiting) { touched = true; inp(); S[cur].sel = +o.dataset.o; answer(cur) } })
+    $('plKeys').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return
+      touched = true; const k = b.dataset.k, s = S[cur]
+      b.classList.add('tap'); setTimeout(() => b.classList.remove('tap'), 160)
+      inp()
+      if (k === 'up' && s.waiting) { s.sel = (s.sel + 2) % 3; render() }
+      else if (k === 'down' && s.waiting) { s.sel = (s.sel + 1) % 3; render() }
+      else if (k === 'enter') { if (s.waiting) answer(cur); else if (input.value.trim()) form.requestSubmit() }
+      else if (k === 'esc' && (s.waiting || s.busy)) { cancel(cur); s.waiting = false; s.busy = false; push(cur, '<span class="am">⎋ Interrupted · what should Claude do instead?</span>', '') }
+      else if (k === 'ctrlc') ctrlC()
+    })
+    // tabs + new terminal sheet
+    const dirs = ['~/api', '~/web', '~/docs', '~'], runs = ['Claude', 'Shell', 'npm test']
+    let pickDir = '~/docs', pickRun = 'Claude'
+    const drawSheet = () => {
+      $('plDirs').innerHTML = dirs.map((d) => `<span class="chip${d === pickDir ? ' sel' : ''}" data-d="${d}">${d}</span>`).join('')
+      $('plRuns').innerHTML = runs.map((r) => `<span class="chip${r === pickRun ? ' sel' : ''}" data-r="${r}">${r}</span>`).join('')
+    }
+    tabsEl.addEventListener('click', (e) => {
+      touched = true
+      if (e.target.closest('[data-plus]')) { drawSheet(); sheet.classList.add('up'); return }
+      const t = e.target.closest('.ptab'); if (!t || t.dataset.id === cur) return
+      cur = t.dataset.id; inp(); render(); setTimeout(out, 250)
+    })
+    sheet.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-d]'), r = e.target.closest('[data-r]')
+      if (d) { pickDir = d.dataset.d; drawSheet() }
+      if (r) { pickRun = r.dataset.r; drawSheet() }
+    })
+    $('plCancel').addEventListener('click', () => sheet.classList.remove('up'))
+    $('plStart').addEventListener('click', () => {
+      sheet.classList.remove('up'); inp()
+      if (order.length >= 5) return push(cur, '<span class="dim">(demo limit: 5 tabs. In real life there\'s no limit)</span>')
+      const base = pickDir === '~' ? 'home' : pickDir.split('/').pop()
+      let name = base, n = 2
+      while (order.some((id) => S[id].name === name)) name = base + n++
+      const id = 't' + Date.now(), kind = pickRun === 'Claude' ? 'claude' : 'zsh'
+      const cmd = pickRun === 'Claude' ? 'rt claude' : pickRun === 'Shell' ? 'rt' : 'rt npm test'
+      mk(id, name, pickRun === 'Claude' ? 'claude' : pickRun === 'Shell' ? 'zsh' : 'npm test', pickDir, kind, [`<span class="bl">~</span> <span class="g">❯</span> cd ${pickDir} && ${cmd}`])
+      S[id].fresh = true; order.push(id)
+      setTimeout(() => {
+        cur = id; render(); out()
+        if (pickRun === 'Claude') later(id, 450, () => push(id, `<span class="or">✻ Claude Code</span> <span class="dim">${pickDir}</span>`, ''))
+        else if (pickRun === 'npm test') { later(id, 450, () => push(id, '<span class="dim">&gt; jest</span>')); later(id, 1300, () => push(id, '<span class="g">PASS</span> 42 tests · 1.2s', '')) }
+      }, 500)
+    })
+    // a live dev server in the "web" tab
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting }).observe($('play'))
+    const routes = ['/', '/api/users', '/api/health', '/dashboard', '/api/limits']
+    setInterval(() => {
+      const s = S.web; if (!visible || !s.running) return
+      push('web', `<span class="dim">GET ${routes[Math.floor(Math.random() * routes.length)]} <span class="g">200</span> in ${4 + Math.floor(Math.random() * 40)}ms</span>`)
+    }, 1900)
+    render()
+  })()
+
   // ---------- 3. ask ----------
   ;(() => {
     const root = $('sAsk'), dot = $('askDot'), finger = $('askFinger'), screen = $('askPhone'), key = $('askEnter')
@@ -791,7 +1061,9 @@
     function go(i) { active = i; places.forEach((pl, j) => pl.classList.toggle('on', j === i)); layout() }
     layout(); addEventListener('resize', layout)
     new IntersectionObserver(([e]) => { visible = e.isIntersecting }).observe(root)
-    if (!reduce) setInterval(() => { if (visible) go((active + 1) % places.length) }, 2600)
+    let pausedUntil = 0
+    places.forEach((pl, i) => { pl.style.cursor = 'pointer'; pl.addEventListener('click', () => { pausedUntil = Date.now() + 9000; go(i) }) })
+    if (!reduce) setInterval(() => { if (visible && Date.now() > pausedUntil) go((active + 1) % places.length) }, 2600)
     const s0 = performance.now()
     ;(function anim(now) {
       if (visible || reduce) dots.forEach((c, i) => { const u = (((now - s0) / 1000) * 0.45 + i / dots.length) % 1, pt = p.getPointAtLength(u * plen); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); c.setAttribute('fill', i % 2 ? '#22c55e' : '') })
@@ -811,16 +1083,25 @@
     }
     // The outer ring's right edge sits at 50% + radius (in % of width).
     const edge = () => 50 + (mobile() ? 48 : 23.5)
-    scene(root, 8200, [
+    const meFrames = [
       [0, reset],
       [300, () => { me.style.opacity = 1; place(me, 50, 2200) }],
       [650, () => rings[0].classList.add('pass')], [1100, () => rings[1].classList.add('pass')],
       [1550, () => rings[2].classList.add('pass')], [2000, () => rings[3].classList.add('pass')],
       [2500, () => { core.classList.add('on'); me.style.opacity = 0 }],
-      [3400, () => { them.style.opacity = 1; place(them, edge() + 2, 1000) }],
-      [4450, () => { rings[0].classList.add('block'); blocked.classList.add('on'); place(them, 96, 700, 0) }],
-      [5600, () => { rings[0].classList.remove('block') }],
-    ], () => { rings.forEach((r) => r.classList.add('pass')); core.classList.add('on') })
+    ]
+    const themFrames = [
+      [0, () => { blocked.classList.remove('on'); rings[0].classList.remove('block'); them.style.transition = 'none'; them.style.left = '94%'; them.style.opacity = 0 }],
+      [80, () => { them.style.opacity = 1; place(them, edge() + 2, 1000) }],
+      [1130, () => { rings[0].classList.add('block'); blocked.classList.add('on'); place(them, 96, 700, 0) }],
+      [2300, () => { rings[0].classList.remove('block') }],
+    ]
+    const shift = (fr, by) => fr.map(([t, f]) => [t + by, f])
+    const ctl = scene(root, 8200, [...meFrames, ...shift(themFrames, 3320)], () => { rings.forEach((r) => r.classList.add('pass')); core.classList.add('on') })
+    let manual = []
+    const runNow = (fr) => { ctl.stop(); manual.forEach(clearTimeout); manual = fr.map(([t, f]) => setTimeout(f, t)) }
+    $('secBtnMe').addEventListener('click', () => runNow(meFrames))
+    $('secBtnThem').addEventListener('click', () => runNow(themFrames))
   })()
 
   // ---------- 7. install ----------
