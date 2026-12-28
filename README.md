@@ -32,6 +32,7 @@ free, there's no server to run, and the connection is encrypted end to end.
 - [Permissions and access, all in one place](#permissions-and-access-all-in-one-place)
 - [Using it on the phone](#using-it-on-the-phone)
 - [Commands and flags](#commands-and-flags)
+- [Upgrading and uninstalling](#upgrading-and-uninstalling)
 - [How it works](#how-it-works)
 - [Security model](#security-model)
 - [Troubleshooting](#troubleshooting)
@@ -64,9 +65,9 @@ free, there's no server to run, and the connection is encrypted end to end.
 | Both | The free [Tailscale](https://tailscale.com) app, signed in to the **same account**. |
 | Optional | [Claude Code](https://claude.com/claude-code) for the Claude-specific features. |
 
-Linux mostly works too, since the PTY and daemon are portable. Opening new
-windows from the phone is macOS-only; on Linux it falls back to background
-sessions.
+Linux is untested. The PTY and daemon code is portable and should work, but
+opening new windows from the phone is macOS-only. On Linux it falls back to
+background sessions.
 
 ## Setup
 
@@ -103,12 +104,18 @@ brew install --cask tailscale        # or install "Tailscale" from the Mac App S
 
 **Option A: with Go (one command)**
 
+If you don't have Go yet (`go version` says "command not found"):
+
 ```bash
-go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest
+brew install go
 ```
 
-This puts `rt` in `$(go env GOPATH)/bin`, usually `~/go/bin`. Make sure that
-folder is on your `PATH`.
+Then install rt and put Go's bin folder on your `PATH`:
+
+```bash
+go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest
+echo 'export PATH="$HOME/go/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
+```
 
 **Option B: from source** (needed if you want to change the UI)
 
@@ -124,7 +131,8 @@ Make sure `~/.local/bin` is on your `PATH`:
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 ```
 
-Check: `rt help`.
+Check that it worked: `rt help` should print the usage. Note where it was
+installed with `which rt`; you'll need that path for the Claude Code hook.
 
 ### 3. Start a mirrored terminal and connect your phone
 
@@ -151,12 +159,33 @@ the token.
 **macOS popup:** the first time the daemon starts, macOS may ask whether `rt`
 can accept incoming network connections. Click **Allow**.
 
+**"Not secure" in the phone's address bar** is expected. The page uses plain
+HTTP, but all traffic travels inside Tailscale's encrypted WireGuard tunnel,
+and only your own devices can reach it. See [Security model](#security-model).
+
+#### Terminals that were already open
+
+`rt` can't attach to a terminal that's already running; macOS doesn't allow
+reading another program's terminal. You don't need to close the tab, though.
+Restart what's running there through `rt`:
+
+| Tab is running | Do this in that tab |
+|---|---|
+| Claude Code | Quit Claude (`/exit`), then `rt claude --continue` (keeps the conversation) or `rt claude --resume` (pick one). |
+| A plain shell | `exec rt` (same tab, same folder, history kept; unexported variables are lost) |
+| A server or long command | Ctrl+C, then run it again with `rt` in front, e.g. `rt npm run dev` |
+
+To make every **new** tab mirrored automatically, see
+[auto-mirror](#b-mirror-every-terminal-tab-automatically).
+
 ### 4. Optional extras
 
 #### a) Claude Code alerts (⚠ badge when Claude needs you)
 
 Add a Notification hook to `~/.claude/settings.json`. Use the full path to
-`rt` (`which rt`), because hooks don't always get your shell's `PATH`:
+`rt` from `which rt`, because hooks don't always get your shell's `PATH`.
+That's usually `/Users/YOU/go/bin/rt` for `go install` or
+`/Users/YOU/.local/bin/rt` for `make install`:
 
 ```json
 {
@@ -310,6 +339,32 @@ prompt → use ↑/↓ to pick an option → ⏎.
 next `rt` command, or a running session reconnecting, starts it again.
 Running sessions reconnect within a few seconds.
 
+## Upgrading and uninstalling
+
+**Upgrade:**
+
+```bash
+go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest   # or: git pull && make install
+pkill -f 'rt daemon'                                                   # restart the daemon on the new version
+```
+
+Running sessions reconnect by themselves within a few seconds. Sessions
+started with a version older than the reconnect feature need restarting once.
+Reload the page on your phone to get the new UI.
+
+**Uninstall:**
+
+```bash
+pkill -f 'rt daemon'
+rm -f "$(which rt)"
+rm -rf ~/.rt
+```
+
+Then remove the `rt notify` hook from `~/.claude/settings.json` and the
+auto-mirror block from `~/.zshrc` if you added them. Optionally remove the
+Automation entries in System Settings → Privacy & Security → Automation and
+log out of Tailscale.
+
 ## How it works
 
 1. **`rt <cmd>` (the wrapper)** runs your command in a pseudo-terminal (PTY).
@@ -358,7 +413,9 @@ it by deleting `~/.rt/token`.
 | **New window opens but doesn't show on the phone** | That terminal app may have been launched with a different `RT_DIR`. Quit the app (⌘Q) and try again. |
 | **No ⚠ alerts** | Check the hook in `~/.claude/settings.json` uses the full path to `rt`, then restart Claude inside `rt`. On iPhone the page can't vibrate, so you only get the badge. |
 | **Laptop terminal looks narrow** | The phone is viewing that tab in Fit mode. Switch tabs or turn Fit off on the phone, or close the page. |
-| **`command not found: rt`** | Add the install folder to `PATH` (see [Install](#2-install-rt)). |
+| **`command not found: rt`** | Add the install folder to `PATH`: `~/go/bin` for `go install`, `~/.local/bin` for `make install` (see [Install](#2-install-rt)). |
+| **`command not found: go`** | `brew install go`, or use Option B (`make install`). |
+| **An already-open tab isn't on the phone** | It wasn't started through `rt`. See [Terminals that were already open](#terminals-that-were-already-open). |
 | **`bind: address already in use`** | Another daemon or app is on port 7681. Run `pkill -f 'rt daemon'`, or use `rt daemon --port 7682`. |
 | **Anything else** | Check `~/.rt/daemon.log`. |
 
