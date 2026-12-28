@@ -7,22 +7,21 @@
 <meta name="description" content="Mirror and control your laptop terminals, including Claude Code, from your phone. Anywhere, private, free, over Tailscale." />
 <meta property="og:title" content="rt — your laptop terminals, in your pocket" />
 <meta property="og:description" content="Watch and drive every terminal on your Mac from your phone. Claude Code prompts, tabs, new sessions. Over Tailscale." />
-<meta name="theme-color" content="#05070d" />
+<meta name="theme-color" content="#04060b" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d1117'/%3E%3Cpath d='M16 22l10 10-10 10' stroke='%232f81f7' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M32 44h16' stroke='%23e6edf3' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #05070d;
-    --panel: rgb(13 17 26 / 0.72);
-    --panel-solid: #0d111a;
-    --border: rgb(120 140 180 / 0.16);
-    --text: #e8edf6;
-    --muted: #8d97ab;
+    --bg: #04060b;
+    --panel: rgb(12 16 25 / 0.66);
+    --border: rgb(140 160 200 / 0.14);
+    --text: #e9eef7;
+    --muted: #8e98ac;
     --accent: #3b8cff;
     --accent-2: #2ee6a6;
-    --warn: #f2b84b;
+    --warn: #f5b94a;
     --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
     --sans: 'Inter', -apple-system, system-ui, sans-serif;
     color-scheme: dark;
@@ -39,238 +38,245 @@
   }
   a { color: inherit; }
 
-  #scene {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    display: block;
-  }
-  .vignette {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 70% 55% at 50% 60%, transparent 40%, rgb(5 7 13 / 0.75) 100%),
-      linear-gradient(to bottom, rgb(5 7 13 / 0.55), transparent 22%, transparent 78%, rgb(5 7 13 / 0.6));
-  }
-  main { position: relative; z-index: 2; }
+  /* ---------- background: shader aurora + perspective floor ---------- */
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block;
+        background: radial-gradient(ellipse 80% 60% at 30% 10%, #0c2350 0%, transparent 60%), radial-gradient(ellipse 70% 50% at 80% 30%, #06302a 0%, transparent 60%), var(--bg); }
+  .noise { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  main, footer { position: relative; z-index: 2; }
 
-  /* nav */
+  /* ---------- nav ---------- */
   nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px clamp(16px, 4vw, 48px);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    background: linear-gradient(to bottom, rgb(5 7 13 / 0.7), rgb(5 7 13 / 0));
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px clamp(16px, 4vw, 48px);
+    transition: background .3s, border-color .3s;
+    border-bottom: 1px solid transparent;
   }
+  nav.scrolled { background: rgb(4 6 11 / 0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-color: var(--border); }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; text-decoration: none; letter-spacing: -0.01em; }
-  .brand-mark {
-    display: grid; place-items: center;
-    width: 30px; height: 30px; border-radius: 8px;
-    background: #0d1117; border: 1px solid var(--border);
-    font: 600 14px var(--mono); color: var(--accent);
-  }
-  .nav-links { display: flex; gap: 6px; align-items: center; }
-  .nav-links a {
-    padding: 7px 12px; border-radius: 8px; text-decoration: none;
-    color: var(--muted); font-size: 14px; font-weight: 500;
-  }
+  .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: #0d1117; border: 1px solid var(--border); font: 600 13px var(--mono); color: var(--accent); }
+  .nav-links { display: flex; gap: 4px; align-items: center; }
+  .nav-links a { padding: 7px 12px; border-radius: 8px; text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; }
   .nav-links a:hover { color: var(--text); background: rgb(255 255 255 / 0.05); }
   .nav-links a.gh { color: var(--text); border: 1px solid var(--border); }
 
-  section { padding: 120px clamp(16px, 5vw, 64px); }
-  .wrap { max-width: 1160px; margin: 0 auto; }
-
-  /* hero */
-  .hero {
-    min-height: 100svh;
-    max-width: 1240px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    text-align: left;
-    padding-top: 110px;
-  }
-  .hero .lede { margin: 0; max-width: 480px; }
-  .hero .cta { justify-content: flex-start; }
-  .hero h1 { max-width: 640px; }
-  .hero .scroll-hint { margin-top: 48px; align-self: center; }
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 14px; border-radius: 999px;
-    background: rgb(59 140 255 / 0.1); border: 1px solid rgb(59 140 255 / 0.3);
-    color: #a9c9ff; font-size: 13px; font-weight: 500;
-  }
+  /* ---------- hero ---------- */
+  .hero { text-align: center; padding: clamp(118px, 17vh, 160px) 16px 0; overflow-x: clip; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgb(59 140 255 / 0.1); border: 1px solid rgb(59 140 255 / 0.28); color: #a9c9ff; font-size: 13px; font-weight: 500; }
   .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); animation: pulse 2s infinite; }
-  @keyframes pulse { 50% { opacity: 0.35; } }
-  h1 {
-    margin: 22px 0 16px;
-    font-size: clamp(40px, 7vw, 84px);
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    font-weight: 800;
-  }
-  .grad {
-    background: linear-gradient(100deg, #7fb2ff 10%, var(--accent-2) 60%, #b4fff0);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .lede { max-width: 620px; margin: 0 auto; color: #b4bdcf; font-size: clamp(16px, 2vw, 19px); }
+  @keyframes pulse { 50% { opacity: .35; } }
+  h1 { margin: 22px auto 16px; font-size: clamp(42px, 7.2vw, 92px); line-height: 1; letter-spacing: -0.05em; font-weight: 800; }
+  .grad { background: linear-gradient(100deg, #86b6ff 10%, var(--accent-2) 60%, #c2fff2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { max-width: 640px; margin: 0 auto; color: #b3bccd; font-size: clamp(16px, 2vw, 19.5px); }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
-  .btn {
-    display: inline-flex; align-items: center; gap: 9px;
-    height: 48px; padding: 0 22px; border-radius: 12px;
-    font: 600 15px var(--sans); text-decoration: none; cursor: pointer;
-    border: 1px solid var(--border); color: var(--text); background: rgb(255 255 255 / 0.04);
-    transition: transform .15s, background .15s, border-color .15s;
-  }
+  .btn { display: inline-flex; align-items: center; gap: 9px; height: 48px; padding: 0 22px; border-radius: 12px; font: 600 15px var(--sans); text-decoration: none; cursor: pointer; border: 1px solid var(--border); color: var(--text); background: rgb(255 255 255 / 0.04); transition: transform .15s, background .15s; }
   .btn:hover { transform: translateY(-1px); background: rgb(255 255 255 / 0.08); }
-  .btn.primary {
-    background: linear-gradient(180deg, #4d97ff, #2a74e8); border-color: #4d97ff;
-    box-shadow: 0 8px 30px rgb(59 140 255 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.25);
-  }
+  .btn.primary { background: linear-gradient(180deg, #4d97ff, #2a74e8); border-color: #4d97ff; box-shadow: 0 10px 34px rgb(59 140 255 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.25); }
   .btn.primary:hover { background: linear-gradient(180deg, #5ea2ff, #337ef0); }
   .btn svg { width: 18px; height: 18px; }
-
-  .install-line {
-    display: flex; align-items: center; gap: 10px;
-    margin-top: 18px; max-width: 100%;
-    padding: 10px 10px 10px 16px; border-radius: 12px;
-    background: rgb(13 17 26 / 0.8); border: 1px solid var(--border);
-    font: 13.5px var(--mono); color: #c9d4e6;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-  }
-  .install-line code { flex: 1; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  .install-line { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; padding: 10px 10px 10px 16px; border-radius: 12px; background: rgb(10 14 22 / 0.85); border: 1px solid var(--border); font: 13.5px var(--mono); color: #c9d4e6; }
+  .hero .install-line { display: inline-flex; margin-top: 18px; }
+  .install-line code { flex: 1; overflow-x: auto; white-space: nowrap; scrollbar-width: none; text-align: left; }
   .install-line .p { color: var(--accent-2); user-select: none; }
-  .copy {
-    flex-shrink: 0;
-    height: 30px; padding: 0 10px; border-radius: 8px;
-    border: 1px solid var(--border); background: rgb(255 255 255 / 0.05);
-    color: var(--muted); font: 500 12px var(--sans); cursor: pointer;
-  }
+  .copy { flex-shrink: 0; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: rgb(255 255 255 / 0.05); color: var(--muted); font: 500 12px var(--sans); cursor: pointer; }
   .copy:hover { color: var(--text); }
   .copy.done { color: var(--accent-2); border-color: rgb(46 230 166 / 0.4); }
-  .scroll-hint { margin-top: auto; padding-top: 40px; color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
-  .scroll-hint span { display: block; margin: 8px auto 0; width: 1px; height: 34px; background: linear-gradient(var(--muted), transparent); animation: drop 1.8s infinite; }
-  @keyframes drop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
-  /* generic section header */
+  /* ---------- 3D stage ---------- */
+  .scene { position: relative; height: calc(700px * var(--s, 1)); margin-top: clamp(56px, 10vh, 110px); perspective: 1800px; perspective-origin: 50% 20%; }
+  .floor {
+    position: absolute; left: 50%; bottom: calc(-60px * var(--s, 1)); width: 2600px; height: 900px;
+    transform: translateX(-50%) rotateX(78deg); transform-origin: 50% 100%;
+    background-image: linear-gradient(rgb(80 130 255 / 0.22) 1px, transparent 1px), linear-gradient(90deg, rgb(80 130 255 / 0.22) 1px, transparent 1px);
+    background-size: 70px 70px; animation: floor 6s linear infinite;
+    -webkit-mask-image: radial-gradient(ellipse 50% 70% at 50% 100%, #000 20%, transparent 70%); mask-image: radial-gradient(ellipse 50% 70% at 50% 100%, #000 20%, transparent 70%);
+    pointer-events: none;
+  }
+  @keyframes floor { to { background-position: 0 70px; } }
+  .stage {
+    position: absolute; left: 50%; top: 0; width: 1160px; height: 700px;
+    transform-origin: 50% 0; transform-style: preserve-3d; text-align: left;
+    transform: translateX(-50%) scale(var(--s, 1)) rotateX(var(--rx, 14deg)) rotateY(var(--ry, 0deg));
+    will-change: transform;
+  }
+  .glow { position: absolute; left: 50%; top: 52%; width: 900px; height: 380px; transform: translate(-50%, -50%) translateZ(-120px); background: radial-gradient(ellipse at center, rgb(59 140 255 / 0.35), rgb(46 230 166 / 0.10) 45%, transparent 70%); filter: blur(30px); pointer-events: none; }
+
+  /* MacBook */
+  .mac { position: absolute; left: 20px; top: 34px; width: 820px; transform-style: preserve-3d; animation: floatA 7s ease-in-out infinite; }
+  .mac-lid {
+    position: relative; margin: 0 auto; width: 760px; height: 486px; padding: 13px 13px 22px;
+    border-radius: 24px 24px 6px 6px;
+    background: linear-gradient(180deg, #16171a, #0b0b0d);
+    box-shadow: inset 0 0 0 1.5px #44474d, inset 0 0 0 3px #0b0b0d, 0 0 0 1px #2a2c30, 0 50px 90px -30px rgb(0 0 0 / .8), 0 30px 60px -40px rgb(59 140 255 / .35);
+  }
+  .mac-notch { position: absolute; top: 13px; left: 50%; width: 120px; height: 18px; transform: translateX(-50%); background: #0b0b0d; border-radius: 0 0 10px 10px; z-index: 3; }
+  .mac-notch::after { content: ''; position: absolute; top: 5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #3a4a6a, #0a0d14 70%); }
+  .mac-screen { position: relative; height: 100%; border-radius: 9px; overflow: hidden; background: radial-gradient(ellipse 120% 90% at 20% 0%, #1d3b7a 0%, #0d1a3a 35%, #050912 75%), #050912; }
+  .mac-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0.09) 0%, rgb(255 255 255 / 0.02) 28%, transparent 40%); }
+  .menubar { height: 22px; display: flex; align-items: center; gap: 16px; padding: 0 14px; background: rgb(10 14 24 / 0.55); color: rgb(255 255 255 / .85); font: 500 11px var(--sans); }
+  .menubar .sp { flex: 1; }
+  .win { position: absolute; left: 34px; right: 34px; top: 40px; bottom: 26px; border-radius: 11px; overflow: hidden; background: rgb(11 14 20 / 0.96); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 60px rgb(0 0 0 / 0.55); display: flex; flex-direction: column; }
+  .titlebar { height: 34px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: linear-gradient(#1b2030, #151a27); border-bottom: 1px solid rgb(255 255 255 / 0.06); }
+  .lights i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+  .wtitle { flex: 1; text-align: center; color: #8e98ac; font: 500 11.5px var(--sans); margin-right: 52px; }
+  .live { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 99px; background: rgb(46 230 166 / 0.14); border: 1px solid rgb(46 230 166 / 0.35); color: #bfffe9; font: 600 10px var(--mono); letter-spacing: .04em; white-space: nowrap; }
+  .live b { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 8px var(--accent-2); animation: pulse 1.6s infinite; }
+  .term { flex: 1; padding: 14px 18px; font: 13px/1.62 var(--mono); color: #e9eef7; overflow: hidden; }
+  .term .l { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+  .c-green { color: var(--accent-2); } .c-dim { color: #8e98ac; } .c-orange { color: #e0a370; font-weight: 600; } .c-blue { color: #86b6ff; }
+  .cur { display: inline-block; width: .55em; height: 1.05em; vertical-align: -0.15em; background: #e9eef7; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .ask { margin: 8px 0 4px; padding: 9px 14px; border: 1px solid rgb(245 185 74 / 0.55); border-radius: 9px; background: rgb(245 185 74 / 0.05); animation: popIn .35s ease; }
+  .ask .q { color: var(--warn); font-weight: 600; }
+  .ask .o { color: #aab3c5; white-space: pre; } .ask .o.sel { color: #86b6ff; font-weight: 600; }
+  .toast-approved { margin-top: 6px; color: var(--accent-2); font-weight: 600; animation: popIn .35s ease; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(4px); } }
+  .mac-base { position: relative; height: 22px; border-radius: 3px 3px 22px 22px / 3px 3px 14px 14px; background: linear-gradient(180deg, #f1f2f4 0%, #c9ccd1 30%, #a5a8ae 70%, #7d8086 100%); box-shadow: inset 0 1px 0 #fff, 0 22px 30px -12px rgb(0 0 0 / .8); }
+  .mac-base::before { content: ''; position: absolute; top: 0; left: 50%; width: 132px; height: 9px; transform: translateX(-50%); border-radius: 0 0 10px 10px; background: linear-gradient(180deg, #9a9da3, #c8cbd0); }
+  .mac-shadow { position: absolute; left: 6%; right: 6%; bottom: -36px; height: 40px; background: radial-gradient(ellipse at center, rgb(0 0 0 / .7), transparent 70%); filter: blur(6px); transform: translateZ(-40px); }
+
+  /* iPhone */
+  .iphone {
+    position: absolute; left: 872px; top: 118px; width: 262px; height: 540px; padding: 11px;
+    border-radius: 52px; background: #0c0c0e;
+    box-shadow: 0 0 0 2px #7d8088, 0 0 0 3.5px #34363b, 0 0 0 5px #8c8f96, inset 0 0 0 1px #000, -30px 50px 80px -20px rgb(0 0 0 / .85), 0 30px 70px -30px rgb(46 230 166 / .35);
+    transform: translateZ(110px) rotateY(-14deg) rotateZ(2deg);
+    transform-style: preserve-3d; animation: floatB 6s ease-in-out infinite;
+  }
+  .iphone .side { position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #5b5e65, #9a9da4); }
+  .iphone .s1 { left: -7px; top: 104px; height: 28px; } .iphone .s2 { left: -7px; top: 150px; height: 52px; } .iphone .s3 { left: -7px; top: 212px; height: 52px; } .iphone .s4 { right: -7px; top: 168px; height: 82px; }
+  .ph-screen { position: relative; height: 100%; border-radius: 42px; overflow: hidden; background: #0b0f17; display: flex; flex-direction: column; font-family: var(--sans); }
+  .ph-screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(125deg, rgb(255 255 255 / 0.10) 0%, rgb(255 255 255 / 0.02) 30%, transparent 42%); }
+  .island { position: absolute; top: 10px; left: 50%; width: 86px; height: 25px; transform: translateX(-50%); border-radius: 20px; background: #000; z-index: 4; }
+  .status { height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 6px 24px 0 28px; color: #fff; font: 600 12.5px var(--sans); }
+  .status svg { height: 11px; }
+  .ptabs { display: flex; gap: 5px; padding: 6px 9px 8px; border-bottom: 1px solid #1c2333; }
+  .ptab { position: relative; flex: 1; min-width: 0; padding: 5px 7px; border-radius: 8px; border: 1px solid #253048; }
+  .ptab b { display: block; font: 600 10.5px var(--mono); color: #e9eef7; }
+  .ptab span { display: block; font: 400 8.5px var(--mono); color: #8e98ac; }
+  .ptab.on { border-color: var(--accent); background: rgb(59 140 255 / 0.16); }
+  .ptab .wd { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 8px var(--warn); display: none; }
+  .waiting .ptab.on .wd { display: block; }
+  .padd { width: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--accent); color: var(--accent); font-size: 17px; }
+  .pbanner { display: none; padding: 6px 10px; background: rgb(245 185 74 / 0.14); color: var(--warn); font: 600 9.5px var(--mono); animation: popIn .3s ease; }
+  .waiting .pbanner { display: block; }
+  .pterm { flex: 1; padding: 8px 10px; font: 9.6px/1.6 var(--mono); color: #e9eef7; overflow: hidden; }
+  .pterm .l { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+  .pterm .ask { padding: 6px 8px; margin: 5px 0 2px; border-radius: 7px; }
+  .keys { display: flex; gap: 4px; padding: 7px 8px; background: #121826; border-top: 1px solid #1c2333; }
+  .key { position: relative; flex: 1; height: 25px; display: grid; place-items: center; border-radius: 6px; border: 1px solid #253048; background: #0b0f17; color: #e9eef7; font: 600 9.5px var(--sans); }
+  .key.hot { border-color: var(--accent); background: rgb(59 140 255 / 0.25); box-shadow: 0 0 14px rgb(59 140 255 / 0.55); }
+  .key.tap { background: var(--accent); }
+  .ripple { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; border: 2px solid #9cc4ff; opacity: 0; pointer-events: none; }
+  .ripple.go { animation: ripple .8s ease-out; }
+  @keyframes ripple { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(9); } }
+  .compose { display: flex; gap: 5px; padding: 0 8px 20px; background: #121826; }
+  .compose .in { flex: 1; height: 26px; border-radius: 7px; border: 1px solid #253048; color: #5c6679; font-size: 9.5px; display: flex; align-items: center; padding: 0 8px; }
+  .compose .send { height: 26px; padding: 0 10px; border-radius: 7px; background: var(--accent); color: #fff; font: 600 9.5px var(--sans); display: grid; place-items: center; }
+  .homebar { position: absolute; bottom: 7px; left: 50%; width: 92px; height: 4px; margin-left: -46px; border-radius: 3px; background: rgb(255 255 255 / .55); z-index: 4; }
+
+  /* link between devices */
+  .link { position: absolute; left: 0; top: 0; width: 1160px; height: 700px; overflow: visible; transform: translateZ(60px); pointer-events: none; }
+  .link path { fill: none; }
+  .link .rail { stroke: var(--link, #3b8cff); stroke-opacity: .35; stroke-width: 1.5; stroke-dasharray: 3 7; transition: stroke .4s; }
+  .link .halo { stroke: var(--link, #3b8cff); stroke-opacity: .16; stroke-width: 10; filter: blur(5px); transition: stroke .4s; }
+  .link circle.o { fill: #9cc4ff; filter: drop-shadow(0 0 6px #3b8cff); }
+  .link circle.i { fill: var(--accent-2); filter: drop-shadow(0 0 8px var(--accent-2)); }
+
+  /* floating chips at depth */
+  .chip { position: absolute; display: flex; align-items: center; gap: 10px; padding: 11px 15px; border-radius: 14px; background: rgb(16 21 33 / 0.92); border: 1px solid rgb(150 170 210 / 0.18); box-shadow: 0 20px 50px rgb(0 0 0 / .55); font: 500 13px var(--sans); color: var(--text); white-space: nowrap; transition: opacity .45s, transform .45s; }
+  .chip small { display: block; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+  .chip .ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; font-size: 15px; }
+  .chip-wait { left: 540px; top: 250px; transform: translateZ(190px); opacity: 0; }
+  .chip-wait .ico { background: rgb(245 185 74 / 0.16); }
+  .waiting .chip-wait { opacity: 1; transform: translateZ(190px) translateY(-6px); }
+  .chip-ok { left: 570px; top: 250px; transform: translateZ(190px); opacity: 0; }
+  .chip-ok .ico { background: rgb(46 230 166 / 0.16); }
+  .approved .chip-ok { opacity: 1; transform: translateZ(190px) translateY(-6px); }
+  .chip-sec { left: -14px; top: 430px; transform: translateZ(160px); animation: floatC 8s ease-in-out infinite; }
+  .chip-sec .ico { background: rgb(59 140 255 / 0.16); }
+
+  @keyframes floatA { 50% { transform: translateY(-6px); } }
+  @keyframes floatB { 50% { transform: translateZ(110px) rotateY(-14deg) rotateZ(2deg) translateY(-12px); } }
+  @keyframes floatC { 50% { transform: translateZ(160px) translateY(-10px); } }
+
+  /* ---------- sections ---------- */
+  section.block { padding: 120px clamp(16px, 5vw, 64px); }
+  .wrap { max-width: 1160px; margin: 0 auto; }
   .eyebrow { color: var(--accent-2); font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
-  h2 { margin: 10px 0 14px; font-size: clamp(30px, 4.4vw, 50px); line-height: 1.08; letter-spacing: -0.035em; font-weight: 800; }
-  .sub { color: var(--muted); max-width: 560px; font-size: 17px; margin: 0; }
+  h2 { margin: 10px 0 14px; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.06; letter-spacing: -0.04em; font-weight: 800; }
+  .sub { color: var(--muted); max-width: 580px; font-size: 17px; margin: 0; }
+  .center { text-align: center; } .center .sub { margin: 0 auto; }
+  .glass { background: var(--panel); border: 1px solid var(--border); border-radius: 20px; backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); }
+  code.k { font: 13px var(--mono); color: #cfe0ff; background: rgb(59 140 255 / 0.1); padding: 1px 6px; border-radius: 5px; }
 
-  .glass {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    backdrop-filter: blur(16px) saturate(1.2);
-    -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 46px; }
+  .step { padding: 26px; border-radius: 18px; position: relative; overflow: hidden; }
+  .step .num { font: 700 13px var(--mono); color: var(--accent-2); }
+  .step h3 { margin: 10px 0 8px; font-size: 19px; letter-spacing: -0.02em; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  .step .vis { margin-top: 18px; padding: 12px 14px; border-radius: 12px; background: rgb(5 8 14 / 0.75); border: 1px solid var(--border); font: 12.5px/1.7 var(--mono); color: #c9d4e6; }
+  .step::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: linear-gradient(160deg, rgb(59 140 255 / .45), transparent 40%, transparent 70%, rgb(46 230 166 / .3)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
 
-  /* how it works */
-  .how { display: grid; grid-template-columns: minmax(0, 520px); }
-  .how-panel { padding: clamp(24px, 3.5vw, 40px); }
-  .steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 18px; counter-reset: step; }
-  .steps li { display: grid; grid-template-columns: 38px 1fr; gap: 14px; align-items: start; }
-  .steps li::before {
-    counter-increment: step; content: counter(step);
-    display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px;
-    background: rgb(59 140 255 / 0.12); border: 1px solid rgb(59 140 255 / 0.3);
-    color: #a9c9ff; font: 700 15px var(--mono);
-  }
-  .steps b { display: block; font-size: 16px; }
-  .steps span { color: var(--muted); font-size: 14.5px; }
-  .steps code, .feat code, .sec code { font: 13px var(--mono); color: #cfe0ff; background: rgb(59 140 255 / 0.1); padding: 1px 6px; border-radius: 5px; }
-
-  /* features */
-  .features-head { margin-left: auto; max-width: 560px; text-align: right; }
-  .features-head .sub { margin-left: auto; }
-  .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 40px; }
-  .feat { padding: 22px; border-radius: 16px; transition: transform .2s, border-color .2s; }
-  .feat:hover { transform: translateY(-3px); border-color: rgb(59 140 255 / 0.35); }
-  .feat .ic {
-    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; margin-bottom: 14px;
-    background: linear-gradient(140deg, rgb(59 140 255 / 0.22), rgb(46 230 166 / 0.12));
-    border: 1px solid rgb(120 160 255 / 0.25); font-size: 19px;
-  }
+  .feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 46px; }
+  .feat { padding: 24px; border-radius: 16px; transition: transform .25s, border-color .25s; }
+  .feat:hover { transform: translateY(-4px); border-color: rgb(59 140 255 / 0.4); }
+  .feat .ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; margin-bottom: 14px; background: linear-gradient(140deg, rgb(59 140 255 / 0.22), rgb(46 230 166 / 0.12)); border: 1px solid rgb(120 160 255 / 0.25); }
+  .feat .ic svg { width: 20px; height: 20px; stroke: #b9d3ff; }
   .feat h3 { margin: 0 0 6px; font-size: 16.5px; letter-spacing: -0.01em; }
   .feat p { margin: 0; color: var(--muted); font-size: 14.5px; }
 
-  /* install */
-  .install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .install { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 36px; align-items: start; }
   .install-steps { padding: clamp(22px, 3vw, 34px); display: grid; gap: 22px; }
-  .istep, .install-line { min-width: 0; }
+  .istep { min-width: 0; }
   .istep h4 { margin: 0 0 4px; display: flex; gap: 10px; align-items: center; font-size: 15.5px; }
   .istep h4 i { font-style: normal; font: 700 12px var(--mono); color: var(--accent-2); }
   .istep p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
-  .istep .install-line { margin-top: 0; }
-  .istep a { color: #a9c9ff; }
-  .install-intro { padding: clamp(22px, 3vw, 34px); }
-  .side-note { margin-top: 26px; color: var(--muted); font-size: 14.5px; }
-  .side-note a { color: #a9c9ff; }
+  .istep a, .side-note a { color: #a9c9ff; }
+  .side-note { margin-top: 24px; color: var(--muted); font-size: 14.5px; }
+  .req { margin-top: 26px; display: grid; gap: 10px; }
+  .req div { display: flex; gap: 12px; align-items: center; color: #c3cbdb; font-size: 14.5px; }
+  .req span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgb(46 230 166 / 0.12); color: var(--accent-2); font-size: 13px; flex-shrink: 0; }
 
-  /* security */
-  .sec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 40px; }
-  .sec { padding: 22px; border-radius: 16px; position: relative; overflow: hidden; }
-  .sec .n { font: 700 40px var(--mono); color: rgb(59 140 255 / 0.18); position: absolute; right: 14px; top: 6px; }
+  .sec-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 46px; }
+  .sec { padding: 24px; border-radius: 16px; position: relative; overflow: hidden; }
+  .sec .n { font: 700 42px var(--mono); color: rgb(59 140 255 / 0.16); position: absolute; right: 14px; top: 4px; }
   .sec h3 { margin: 0 0 8px; font-size: 16px; }
   .sec p { margin: 0; color: var(--muted); font-size: 14px; }
-  .center { text-align: center; }
-  .center .sub { margin: 0 auto; }
 
-  /* final cta */
-  .final { text-align: center; padding-bottom: 80px; }
-  .final .glass { padding: clamp(32px, 5vw, 60px) 24px; }
-  footer {
-    position: relative; z-index: 2;
-    display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between;
-    padding: 28px clamp(16px, 5vw, 64px) 40px; color: var(--muted); font-size: 13.5px;
-    border-top: 1px solid var(--border); background: rgb(5 7 13 / 0.85);
-  }
+  .final .glass { padding: clamp(36px, 6vw, 70px) 24px; text-align: center; background: radial-gradient(ellipse at 50% 0%, rgb(59 140 255 / 0.18), transparent 60%), var(--panel); }
+  footer { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; padding: 28px clamp(16px, 5vw, 64px) 40px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--border); background: rgb(4 6 11 / 0.85); }
   footer a { color: var(--muted); }
 
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s ease, transform .8s ease; }
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s ease; }
   .reveal.in { opacity: 1; transform: none; }
 
   @media (max-width: 900px) {
-    .hero { align-items: center; text-align: center; justify-content: flex-start; padding-top: 120px; }
-    .hero .lede { margin: 0 auto; }
-    .hero .cta { justify-content: center; }
-    .hero .scroll-hint { margin-top: auto; }
-    .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps, .feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .sec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .install { grid-template-columns: minmax(0, 1fr); }
-    .features-head { text-align: left; margin-left: 0; }
-    .features-head .sub { margin-left: 0; }
   }
-  @media (max-width: 600px) {
-    section { padding: 90px 16px; }
-    .feat-grid, .sec-grid { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 640px) {
+    section.block { padding: 86px 16px; }
+    .steps, .feat-grid, .sec-grid { grid-template-columns: minmax(0, 1fr); }
     .nav-links a:not(.gh) { display: none; }
-    .hero { padding-top: 104px; }
     .btn { height: 46px; padding: 0 18px; }
+    .hero .install-line { display: flex; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .reveal { opacity: 1; transform: none; transition: none; }
-    .pill .dot, .scroll-hint span { animation: none; }
+    .mac, .iphone, .chip-sec, .floor, .pill .dot, .live b { animation: none !important; }
   }
 </style>
 </head>
 <body>
-<canvas id="scene" aria-hidden="true"></canvas>
-<div class="vignette"></div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="noise"></div>
 
-<nav>
+<nav id="nav">
   <a class="brand" href="#top"><span class="brand-mark">&gt;_</span> rt</a>
   <div class="nav-links">
     <a href="#how">How it works</a>
@@ -282,10 +288,10 @@
 </nav>
 
 <main id="top">
-  <section class="hero">
-    <span class="pill"><span class="dot"></span> Open source · Free · Works with Claude Code</span>
+  <header class="hero">
+    <span class="pill"><span class="dot"></span> Open source · Free · Built for Claude Code</span>
     <h1>Your terminals,<br /><span class="grad">in your pocket.</span></h1>
-    <p class="lede">Mirror every terminal on your Mac to your phone. Watch Claude Code work, answer its prompts, switch tabs and start new sessions from anywhere. Private, encrypted, no server.</p>
+    <p class="lede">Mirror every terminal on your Mac to your phone. Watch Claude Code work, approve its prompts, switch tabs and start new sessions from anywhere. Private and encrypted, with no server to run.</p>
     <div class="cta">
       <a class="btn primary" href="#install">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
@@ -301,62 +307,143 @@
       <code>go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest</code>
       <button class="copy" data-copy="go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest">Copy</button>
     </div>
-    <div class="scroll-hint">Scroll<span></span></div>
-  </section>
 
-  <section id="how" class="wrap-section">
-    <div class="wrap how">
-      <div class="glass how-panel reveal">
+    <div class="scene" id="scene" aria-label="Animated demo: Claude Code on a MacBook asks for permission, the phone shows the alert, and it is approved from the phone">
+      <div class="floor"></div>
+      <div class="stage" id="stage">
+        <div class="glow"></div>
+
+        <div class="mac">
+          <div class="mac-lid">
+            <div class="mac-notch"></div>
+            <div class="mac-screen">
+              <div class="menubar"><b>iTerm2</b><span>Shell</span><span>Edit</span><span>View</span><span>Session</span><span class="sp"></span><span>Mon 9:41</span></div>
+              <div class="win">
+                <div class="titlebar">
+                  <span class="lights"><i></i><i></i><i></i></span>
+                  <span class="wtitle">~/projects/api — rt claude</span>
+                  <span class="live"><b></b>MIRRORED TO PHONE</span>
+                </div>
+                <div class="term" id="lapTerm"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mac-base"></div>
+          <div class="mac-shadow"></div>
+        </div>
+
+        <svg class="link" viewBox="0 0 1160 700" aria-hidden="true">
+          <path id="linkPath" class="halo" d="M 700 96 C 790 -70, 950 -60, 1000 150" />
+          <path class="rail" d="M 700 96 C 790 -70, 950 -60, 1000 150" />
+          <g id="pk"></g>
+        </svg>
+
+        <div class="iphone">
+          <span class="side s1"></span><span class="side s2"></span><span class="side s3"></span><span class="side s4"></span>
+          <div class="ph-screen" id="phone">
+            <div class="island"></div>
+            <div class="status">
+              <span>9:41</span>
+              <svg viewBox="0 0 58 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="3" width="3" height="8" rx="1"/><rect x="15" y="1" width="3" height="10" rx="1"/><path d="M27 4.2a7 7 0 019.6 0l-1.2 1.3a5.2 5.2 0 00-7.2 0zM29.3 6.6a3.7 3.7 0 015 0L31.8 9.2z"/><rect x="40" y="1" width="16" height="9" rx="2.5" fill="none" stroke="#fff" stroke-opacity=".5"/><rect x="41.5" y="2.5" width="11" height="6" rx="1.4"/><rect x="56.6" y="4" width="1.4" height="3" rx=".6" fill-opacity=".5"/></svg>
+            </div>
+            <div class="ptabs">
+              <div class="ptab on"><b>api</b><span>claude</span><i class="wd"></i></div>
+              <div class="ptab"><b>web</b><span>npm run dev</span></div>
+              <div class="ptab"><b>logs</b><span>zsh</span></div>
+              <div class="padd">+</div>
+            </div>
+            <div class="pbanner">⚠ Claude needs your permission</div>
+            <div class="pterm" id="phTerm"></div>
+            <div class="keys">
+              <div class="key">Esc</div><div class="key">Tab</div><div class="key">↑</div><div class="key">↓</div>
+              <div class="key" id="enterKey">⏎<span class="ripple" id="ripple"></span></div><div class="key">^C</div>
+            </div>
+            <div class="compose"><div class="in">Type and send…</div><div class="send">Send</div></div>
+            <div class="homebar"></div>
+          </div>
+        </div>
+
+        <div class="chip chip-wait"><span class="ico">⚠️</span><div>Claude needs your permission<small>api · go test ./...</small></div></div>
+        <div class="chip chip-ok"><span class="ico">✅</span><div>Approved from your phone<small>42 tests passed</small></div></div>
+        <div class="chip chip-sec"><span class="ico">🔒</span><div>WireGuard · end-to-end<small>laptop ⇄ phone over Tailscale</small></div></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="how" class="block">
+    <div class="wrap">
+      <div class="center reveal">
         <div class="eyebrow">How it works</div>
-        <h2>Prefix it with <span class="grad">rt</span>.<br />That's it.</h2>
-        <p class="sub">Your laptop terminal behaves exactly as before. <code>rt</code> also streams it, encrypted, to your phone.</p>
-        <ol class="steps">
-          <li><div><b>Run anything through rt</b><span><code>rt claude</code>, <code>rt</code> for a shell, <code>rt npm run dev</code>. Each one becomes a tab.</span></div></li>
-          <li><div><b>Tailscale connects your devices</b><span>A private WireGuard network between your laptop and phone. Works on any Wi-Fi or mobile data.</span></div></li>
-          <li><div><b>Scan once, control forever</b><span><code>rt url</code> shows a QR code. Add it to your Home Screen and it opens like an app.</span></div></li>
-        </ol>
+        <h2>Put <span class="grad">rt</span> in front. That's it.</h2>
+        <p class="sub">Your laptop terminal behaves exactly as before. rt also streams it, encrypted, to your phone.</p>
+      </div>
+      <div class="steps">
+        <div class="step glass reveal">
+          <div class="num">01</div>
+          <h3>Run anything through rt</h3>
+          <p>Each command becomes a tab on your phone.</p>
+          <div class="vis"><span class="c-green">$</span> rt claude<br /><span class="c-green">$</span> rt npm run dev<br /><span class="c-green">$</span> rt <span class="c-dim"># your shell</span></div>
+        </div>
+        <div class="step glass reveal">
+          <div class="num">02</div>
+          <h3>Tailscale links your devices</h3>
+          <p>A private WireGuard network that works over any Wi-Fi or mobile data.</p>
+          <div class="vis">laptop <span class="c-blue">100.84.x.x</span><br />&nbsp;&nbsp;⇅ <span class="c-green">encrypted</span><br />phone&nbsp; <span class="c-blue">100.115.x.x</span></div>
+        </div>
+        <div class="step glass reveal">
+          <div class="num">03</div>
+          <h3>Scan once, control forever</h3>
+          <p>Add it to your Home Screen and it opens like an app.</p>
+          <div class="vis"><span class="c-green">$</span> rt url<br /><span class="c-dim">▚▞▚ scan the QR with</span><br /><span class="c-dim">▞▚▞ your phone camera</span></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="features">
+  <section id="features" class="block">
     <div class="wrap">
-      <div class="features-head reveal">
+      <div class="center reveal">
         <div class="eyebrow">Capabilities</div>
         <h2>Everything you need, <span class="grad">nothing you don't.</span></h2>
-        <p class="sub">Built for watching and steering long-running agents, servers and shells while you're away from the desk.</p>
+        <p class="sub">Built for watching and steering long-running agents, servers and shells while you're away from your desk.</p>
       </div>
       <div class="feat-grid">
-        <div class="feat glass reveal"><div class="ic">🖥️</div><h3>The real terminal</h3><p>Colors, Claude Code's TUI, menus and spinners, rendered exactly as on your laptop.</p></div>
-        <div class="feat glass reveal"><div class="ic">🗂️</div><h3>Tabs for every session</h3><p>Switch between terminals with a tap. Recent history replays instantly when you switch.</p></div>
-        <div class="feat glass reveal"><div class="ic">⚠️</div><h3>"Claude needs you" alerts</h3><p>A Claude Code hook flags the tab that's waiting and shows what it's asking.</p></div>
-        <div class="feat glass reveal"><div class="ic">➕</div><h3>Start terminals from the phone</h3><p>Pick a folder and Claude, Shell or any command. It opens in iTerm2 or Terminal on your Mac.</p></div>
-        <div class="feat glass reveal"><div class="ic">⌨️</div><h3>Keys phones forget</h3><p>Esc, Tab, ⇧Tab, arrows, Enter and ^C, enough to drive any prompt, plus a Send box for long messages.</p></div>
-        <div class="feat glass reveal"><div class="ic">📐</div><h3>Fits your screen</h3><p>Fit mode redraws the terminal for your phone, and the laptop gets its size back when you leave.</p></div>
-        <div class="feat glass reveal"><div class="ic">🔁</div><h3>Self-healing</h3><p>Sessions reconnect after daemon restarts, and the phone reconnects when the network returns.</p></div>
-        <div class="feat glass reveal"><div class="ic">📦</div><h3>One tiny binary</h3><p>A single Go binary with the phone UI embedded. No Node, no cloud, no account besides Tailscale.</p></div>
-        <div class="feat glass reveal"><div class="ic">🔒</div><h3>Private by design</h3><p>Reachable only from your own Tailscale devices; the port isn't even open on Wi-Fi.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3M12 15h5"/></svg></div><h3>The real terminal</h3><p>Colours, Claude Code's TUI, menus and spinners, exactly as they look on your laptop.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></div><h3>Tabs for every session</h3><p>Switch terminals with a tap. Recent history replays the moment you switch.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0zM12 9v4M12 17h.01"/></svg></div><h3>"Claude needs you" alerts</h3><p>A Claude Code hook puts a badge on the waiting tab and shows what it's asking.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></div><h3>Start terminals from the phone</h3><p>Pick a folder, then Claude, a shell or any command. It opens in iTerm2 or Terminal on your Mac.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></div><h3>The keys phones lack</h3><p>Esc, Tab, ⇧Tab, arrows, Enter and ^C, plus a Send box for longer messages.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div><h3>Fits your screen</h3><p>Fit mode redraws the terminal for your phone. Your laptop gets its size back when you leave.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg></div><h3>Self-healing</h3><p>Sessions reconnect after a daemon restart, and the phone reconnects when the network comes back.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.7l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.7l7 4a2 2 0 002 0l7-4a2 2 0 001-1.7z"/><path d="M3.3 7L12 12l8.7-5M12 22V12"/></svg></div><h3>One tiny binary</h3><p>A single Go binary with the phone UI built in. No Node, no cloud, no account other than Tailscale.</p></div>
+        <div class="feat glass reveal"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div><h3>Private by design</h3><p>Only your own Tailscale devices can reach it. The port isn't even open on Wi-Fi.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="install">
+  <section id="install" class="block">
     <div class="wrap install">
-      <div class="glass install-intro reveal">
+      <div class="reveal">
         <div class="eyebrow">Install</div>
         <h2>Up and running<br /><span class="grad">in five minutes.</span></h2>
-        <p class="sub">macOS with iTerm2 or Terminal, any iPhone or Android, and the free Tailscale app on both.</p>
-        <p class="side-note">Full guide, including permissions, Claude Code alerts, auto-mirroring every tab and troubleshooting, in the <a href="https://github.com/Chandra-Prakash-TS/remote-term#readme" target="_blank" rel="noopener">README</a>.</p>
+        <p class="sub">Two free apps and one command.</p>
+        <div class="req">
+          <div><span>✓</span>macOS with iTerm2 or Terminal</div>
+          <div><span>✓</span>Any iPhone or Android phone</div>
+          <div><span>✓</span>Free Tailscale app on both, same account</div>
+          <div><span>✓</span>Go 1.21+ (or build from source)</div>
+        </div>
+        <p class="side-note">The full guide covers permissions, Claude Code alerts, mirroring every tab automatically and troubleshooting. See the <a href="https://github.com/Chandra-Prakash-TS/remote-term#readme" target="_blank" rel="noopener">README</a>.</p>
       </div>
       <div class="glass install-steps reveal">
         <div class="istep">
-          <h4><i>01</i> Install Tailscale on laptop &amp; phone</h4>
-          <p>Sign in to the <b>same account</b> on both (a personal one is best). Phone app: <a href="https://tailscale.com/download" target="_blank" rel="noopener">tailscale.com/download</a>.</p>
+          <h4><i>01</i> Install Tailscale on your laptop and phone</h4>
+          <p>Sign in to the <b>same account</b> on both. A personal account is best. Get the phone app at <a href="https://tailscale.com/download" target="_blank" rel="noopener">tailscale.com/download</a>.</p>
           <div class="install-line"><span class="p">$</span><code>brew install --cask tailscale</code><button class="copy" data-copy="brew install --cask tailscale">Copy</button></div>
         </div>
         <div class="istep">
           <h4><i>02</i> Install rt</h4>
-          <p>Needs Go. Or clone the repo and run <code style="font:12.5px var(--mono)">make install</code>.</p>
+          <p>One command. Or clone the repo and run <code class="k">make install</code>.</p>
           <div class="install-line"><span class="p">$</span><code>go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest</code><button class="copy" data-copy="go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest">Copy</button></div>
         </div>
         <div class="istep">
@@ -366,14 +453,14 @@
         </div>
         <div class="istep">
           <h4><i>04</i> Scan the QR code with your phone</h4>
-          <p>Then Share → Add to Home Screen. Done.</p>
+          <p>Then tap Share → Add to Home Screen.</p>
           <div class="install-line"><span class="p">$</span><code>rt url</code><button class="copy" data-copy="rt url">Copy</button></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="security">
+  <section id="security" class="block">
     <div class="wrap">
       <div class="center reveal">
         <div class="eyebrow">Security</div>
@@ -381,15 +468,15 @@
         <p class="sub">rt gives remote control of your terminals, so access is locked down in layers.</p>
       </div>
       <div class="sec-grid">
-        <div class="sec glass reveal"><div class="n">01</div><h3>Closed network</h3><p>Listens only on localhost and your Tailscale IP. On café or office Wi-Fi the port isn't open.</p></div>
-        <div class="sec glass reveal"><div class="n">02</div><h3>Peer check</h3><p>Every request must come from a Tailscale address or this laptop. Anything else gets <code>403</code>.</p></div>
-        <div class="sec glass reveal"><div class="n">03</div><h3>128-bit token</h3><p>A random key your phone stores, compared in constant time. Revoke it any time.</p></div>
-        <div class="sec glass reveal"><div class="n">04</div><h3>End-to-end encrypted</h3><p>WireGuard from phone to laptop. Nobody in between, not even Tailscale, can read it.</p></div>
+        <div class="sec glass reveal"><div class="n">01</div><h3>Closed network</h3><p>It listens only on localhost and your Tailscale IP. On café or office Wi-Fi the port isn't open.</p></div>
+        <div class="sec glass reveal"><div class="n">02</div><h3>Peer check</h3><p>Every request must come from a Tailscale address or this laptop. Anything else gets <code class="k">403</code>.</p></div>
+        <div class="sec glass reveal"><div class="n">03</div><h3>128-bit token</h3><p>A random key stored on your phone and checked in constant time. You can revoke it at any time.</p></div>
+        <div class="sec glass reveal"><div class="n">04</div><h3>End-to-end encrypted</h3><p>WireGuard from phone to laptop. Nobody in between can read it, not even Tailscale.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="final">
+  <section class="block final">
     <div class="wrap glass reveal">
       <h2>Leave the desk.<br /><span class="grad">Keep the terminal.</span></h2>
       <p class="sub" style="margin: 0 auto">Free and open source. Star it, fork it, make it yours.</p>
@@ -407,453 +494,200 @@
 </footer>
 
 <script>
-  // Copy buttons and reveal-on-scroll work without WebGL.
-  document.querySelectorAll('.copy').forEach((b) => {
-    b.addEventListener('click', async () => {
-      const text = b.dataset.copy
-      try { await navigator.clipboard.writeText(text) } catch {
-        const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select()
-        try { document.execCommand('copy') } catch {}
-        t.remove()
-      }
-      b.textContent = 'Copied'; b.classList.add('done')
-      setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done') }, 1600)
-    })
-  })
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  // ---------- copy buttons, nav, reveal ----------
+  document.querySelectorAll('.copy').forEach((b) => b.addEventListener('click', async () => {
+    const text = b.dataset.copy
+    try { await navigator.clipboard.writeText(text) } catch {
+      const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select()
+      try { document.execCommand('copy') } catch {}
+      t.remove()
+    }
+    b.textContent = 'Copied'; b.classList.add('done')
+    setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done') }, 1600)
+  }))
+  const nav = document.getElementById('nav')
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: 0.12 })
   document.querySelectorAll('.reveal').forEach((el) => io.observe(el))
-</script>
 
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
-<script type="module">
-import * as THREE from 'three'
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
-
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
-const canvas = document.getElementById('scene')
-let renderer
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-} catch {
-  canvas.remove() // no WebGL: the page still works as a normal site
-}
-
-if (renderer) {
-  const small = () => innerWidth < 700
-  renderer.setPixelRatio(Math.min(devicePixelRatio, small() ? 1.5 : 2))
-  renderer.setSize(innerWidth, innerHeight)
-  renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.05
-  renderer.outputColorSpace = THREE.SRGBColorSpace
-
-  const scene = new THREE.Scene()
-  scene.fog = new THREE.FogExp2(0x05070d, 0.045)
-  const pmrem = new THREE.PMREMGenerator(renderer)
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
-
-  const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 200)
-  camera.position.set(0, 1.4, 11)
-
-  // Lights
-  scene.add(new THREE.AmbientLight(0x8aa0c8, 0.35))
-  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(4, 6, 5); scene.add(key)
-  const rimBlue = new THREE.PointLight(0x3b8cff, 30, 18); rimBlue.position.set(-5, 2.5, -2); scene.add(rimBlue)
-  const rimGreen = new THREE.PointLight(0x2ee6a6, 22, 16); rimGreen.position.set(5, 1, -2); scene.add(rimGreen)
-
-  // ---------- terminal screen textures ----------
-  const MONO = '"JetBrains Mono", Menlo, monospace'
-  function makeScreen(w, h) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h
-    const tex = new THREE.CanvasTexture(c)
-    tex.colorSpace = THREE.SRGBColorSpace
-    tex.anisotropy = 4
-    return { c, ctx: c.getContext('2d'), tex }
+  // ---------- stage scale + scroll/mouse tilt ----------
+  const scene = document.getElementById('scene')
+  const stage = document.getElementById('stage')
+  function fit() {
+    const s = Math.min(1, (innerWidth - 24) / 1230)
+    scene.style.setProperty('--s', s.toFixed(4))
   }
-  const lap = makeScreen(1024, 640)
-  const ph = makeScreen(480, 1000)
+  fit(); addEventListener('resize', fit)
+  let mx = 0, my = 0, rx = 14, ry = 0
+  addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5 })
+  function tilt() {
+    nav.classList.toggle('scrolled', scrollY > 20)
+    const r = scene.getBoundingClientRect()
+    // Tilted back when it first appears, flat by the time it's centred.
+    const p = Math.max(0, Math.min(1, 1 - (r.top + r.height * 0.3) / innerHeight))
+    const trx = 22 - 20 * p + (reduce ? 0 : my * -6)
+    const tryy = reduce ? 0 : mx * 10
+    rx += (trx - rx) * 0.08; ry += (tryy - ry) * 0.08
+    stage.style.setProperty('--rx', rx.toFixed(2) + 'deg')
+    stage.style.setProperty('--ry', ry.toFixed(2) + 'deg')
+    requestAnimationFrame(tilt)
+  }
+  tilt()
 
-  // A looping story: you ask Claude something on the laptop, it needs
-  // permission, the phone flags it, you approve from the phone.
+  // ---------- the story on the screens ----------
   const LOOP = 14
   const script = [
-    { t: 0.3, kind: 'cmd', text: 'rt claude' },
-    { t: 1.6, kind: 'banner' },
-    { t: 2.6, kind: 'prompt', text: 'add rate limiting to the API' },
-    { t: 4.6, kind: 'line', text: '● Reading internal/api/router.go', c: '#8d97ab' },
-    { t: 5.3, kind: 'line', text: '● Edited 3 files  +84 −12', c: '#8d97ab' },
-    { t: 6.2, kind: 'ask' },                 // permission prompt appears
-    { t: 8.6, kind: 'tap' },                 // approved from the phone
-    { t: 9.2, kind: 'line', text: '● go test ./...', c: '#8d97ab' },
-    { t: 10.4, kind: 'line', text: '✓ 42 tests passed', c: '#2ee6a6' },
-    { t: 11.0, kind: 'line', text: '● Done. Rate limiter added.', c: '#e8edf6' },
+    { t: 0.3, k: 'cmd', text: 'rt claude' },
+    { t: 1.5, k: 'banner' },
+    { t: 2.4, k: 'prompt', text: 'add rate limiting to the API' },
+    { t: 4.4, k: 'line', text: '● Read internal/api/router.go', c: 'c-dim' },
+    { t: 5.0, k: 'line', text: '● Update internal/api/limit.go  +84 −12', c: 'c-dim' },
+    { t: 6.0, k: 'ask' },
+    { t: 8.8, k: 'tap' },
+    { t: 9.4, k: 'line', text: '● Bash go test ./...', c: 'c-dim' },
+    { t: 10.6, k: 'line', text: '✓ ok  api  0.41s   42 tests passed', c: 'c-green' },
+    { t: 11.3, k: 'line', text: '● Done. Rate limiter added to all routes.', c: '' },
   ]
-  function storyState(time) {
+  const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))
+  function state(time) {
     const t = time % LOOP
-    const s = { lines: [], ask: false, approved: false, typing: null, waiting: false, tapAt: -1, t }
+    const s = { lines: [], ask: false, approved: false, tapAt: -1, t }
     for (const e of script) {
-      if (t < e.t) {
-        break
-      }
+      if (t < e.t) break
       const dt = t - e.t
-      if (e.kind === 'cmd' || e.kind === 'prompt') {
-        const n = Math.min(e.text.length, Math.floor(dt * 22))
-        const pre = e.kind === 'cmd' ? '$ ' : '> '
-        s.lines.push({ text: pre + e.text.slice(0, n), c: e.kind === 'cmd' ? '#2ee6a6' : '#e8edf6', cursor: n < e.text.length })
-      } else if (e.kind === 'banner') {
-        s.lines.push({ text: '✻ Claude Code', c: '#d9a066', bold: true })
-        s.lines.push({ text: '', c: '' })
-      } else if (e.kind === 'line') {
-        s.lines.push({ text: e.text, c: e.c })
-      } else if (e.kind === 'ask') {
-        s.ask = true; s.waiting = true
-      } else if (e.kind === 'tap') {
-        s.ask = false; s.waiting = false; s.approved = true; s.tapAt = dt
+      if (e.k === 'cmd' || e.k === 'prompt') {
+        const n = Math.min(e.text.length, Math.floor(dt * 24))
+        const typing = n < e.text.length
+        s.lines.push(e.k === 'cmd'
+          ? `<span class="c-green">$</span> ${esc(e.text.slice(0, n))}${typing ? '<span class="cur"></span>' : ''}`
+          : `<span class="c-blue">&gt;</span> ${esc(e.text.slice(0, n))}${typing ? '<span class="cur"></span>' : ''}`)
+      } else if (e.k === 'banner') {
+        s.lines.push('<span class="c-orange">✻ Claude Code</span> <span class="c-dim">~/projects/api</span>', '')
+      } else if (e.k === 'line') {
+        s.lines.push(`<span class="${e.c}">${esc(e.text)}</span>`)
+      } else if (e.k === 'ask') {
+        s.ask = true
+      } else if (e.k === 'tap') {
+        s.ask = false; s.approved = true; s.tapAt = dt
       }
     }
     return s
   }
+  const askHTML = (compact) => `<div class="ask"><div class="q">${compact ? 'Run go test ./...?' : 'Claude wants to run:  go test ./...'}</div>`
+    + `<div class="o sel">❯ 1. Yes</div><div class="o">  2. ${compact ? "Yes, don't ask" : "Yes, and don't ask again for go test"}</div><div class="o">  3. ${compact ? 'No' : 'No, tell Claude what to do differently'}</div></div>`
 
-  function roundRect(ctx, x, y, w, h, r) {
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, r)
-  }
-  function drawLines(ctx, s, x, y, lh, size, maxW, blink) {
-    ctx.font = `${size}px ${MONO}`
-    ctx.textBaseline = 'top'
-    for (const l of s.lines) {
-      ctx.fillStyle = l.c || '#e8edf6'
-      ctx.font = `${l.bold ? 600 : 400} ${size}px ${MONO}`
-      let text = l.text
-      while (ctx.measureText(text).width > maxW && text.length > 4) text = text.slice(0, -2)
-      ctx.fillText(text, x, y)
-      if (l.cursor && blink) {
-        const w = ctx.measureText(text).width
-        ctx.fillStyle = '#e8edf6'; ctx.fillRect(x + w + 2, y + 2, size * 0.55, size * 1.05)
-      }
-      y += lh
-    }
-    return y
-  }
-  function drawAsk(ctx, x, y, w, size, sel, compact) {
-    const lh = size * 1.55
-    const rows = compact ? 4 : 5
-    ctx.strokeStyle = 'rgba(242,184,75,0.6)'; ctx.lineWidth = 2
-    roundRect(ctx, x, y, w, lh * rows + size * 0.8, 10); ctx.stroke()
-    ctx.font = `600 ${size}px ${MONO}`; ctx.fillStyle = '#f2b84b'
-    ctx.fillText(compact ? 'Run: go test ./...' : 'Claude wants to run: go test ./...', x + 14, y + size * 0.5)
-    const opts = compact ? ['Yes', "Yes, don't ask", 'No'] : ['Yes', "Yes, and don't ask again", 'No, tell Claude what to do']
-    opts.forEach((o, i) => {
-      const yy = y + size * 0.5 + lh * (i + 1)
-      ctx.font = `${i === sel ? 600 : 400} ${size}px ${MONO}`
-      ctx.fillStyle = i === sel ? '#7fb2ff' : '#aab3c5'
-      ctx.fillText(`${i === sel ? '❯' : ' '} ${i + 1}. ${o}`, x + 14, yy)
+  const lapTerm = document.getElementById('lapTerm')
+  const phTerm = document.getElementById('phTerm')
+  const phone = document.getElementById('phone')
+  const enterKey = document.getElementById('enterKey')
+  const ripple = document.getElementById('ripple')
+  let lastLap = '', lastPh = '', lastApproved = false
+
+  // Packets along the link
+  const path = document.getElementById('linkPath')
+  const len = path.getTotalLength()
+  const pk = document.getElementById('pk')
+  const NS = 'http://www.w3.org/2000/svg'
+  const outs = [], ins = []
+  for (let i = 0; i < 12; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'o'); c.setAttribute('r', 3); pk.append(c); outs.push(c) }
+  for (let i = 0; i < 8; i++) { const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'i'); c.setAttribute('r', 0); pk.append(c); ins.push(c) }
+
+  const t0 = performance.now()
+  function tick(now) {
+    const time = reduce ? 9.8 : (now - t0) / 1000
+    const s = state(time)
+
+    let lap = s.lines.map((l) => `<div class="l">${l || '&nbsp;'}</div>`).join('')
+    if (s.ask) lap += askHTML(false)
+    if (s.approved && s.tapAt < 1.4) lap += '<div class="toast-approved">↳ approved from phone</div>'
+    if (lap !== lastLap) { lapTerm.innerHTML = lap; lastLap = lap }
+
+    let ph = s.lines.slice(-12).map((l) => `<div class="l">${l || '&nbsp;'}</div>`).join('')
+    if (s.ask) ph += askHTML(true)
+    if (ph !== lastPh) { phTerm.innerHTML = ph; lastPh = ph }
+
+    stage.classList.toggle('waiting', s.ask)
+    phone.classList.toggle('waiting', s.ask)
+    stage.classList.toggle('approved', s.approved && s.tapAt < 2.2)
+    enterKey.classList.toggle('hot', s.ask && s.t > 7.6)
+    enterKey.classList.toggle('tap', s.approved && s.tapAt < 0.35)
+    if (s.approved && !lastApproved) { ripple.classList.remove('go'); void ripple.offsetWidth; ripple.classList.add('go') }
+    lastApproved = s.approved
+    stage.style.setProperty('--link', s.ask ? '#f5b94a' : '#3b8cff')
+
+    outs.forEach((c, i) => {
+      const u = (time * 0.16 + i / outs.length) % 1
+      const p = path.getPointAtLength(u * len)
+      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y)
+      c.setAttribute('r', (1.6 + 2.2 * Math.sin(u * Math.PI)).toFixed(2))
+      c.style.fill = s.ask ? '#ffd48a' : ''
     })
-  }
-
-  function drawLaptop(s, time) {
-    const { ctx, c } = lap
-    const W = c.width, H = c.height
-    ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H)
-    // title bar
-    ctx.fillStyle = '#151b27'; ctx.fillRect(0, 0, W, 44)
-    ;['#ff5f57', '#febc2e', '#28c840'].forEach((col, i) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(26 + i * 22, 22, 7, 0, 7); ctx.fill() })
-    ctx.font = `500 17px ${MONO}`; ctx.fillStyle = '#8d97ab'; ctx.textBaseline = 'middle'
-    ctx.fillText('iTerm2 — ~/projects/api — rt claude', 110, 23)
-    // live badge
-    const pulse = 0.55 + 0.45 * Math.sin(time * 4)
-    ctx.fillStyle = `rgba(46,230,166,${0.25 + 0.35 * pulse})`; roundRect(ctx, W - 178, 11, 160, 24, 12); ctx.fill()
-    ctx.fillStyle = '#c9ffec'; ctx.font = `600 13px ${MONO}`; ctx.fillText('● MIRRORED TO PHONE', W - 166, 23)
-    const blink = Math.floor(time * 2) % 2 === 0
-    const y = drawLines(ctx, s, 30, 70, 34, 21, W - 60, blink)
-    if (s.ask) drawAsk(ctx, 30, y + 6, W - 60, 20, 0, false)
-    if (s.approved && s.tapAt < 1.2) {
-      ctx.globalAlpha = Math.max(0, 1 - s.tapAt / 1.2)
-      ctx.fillStyle = '#2ee6a6'; ctx.font = `600 18px ${MONO}`; ctx.textBaseline = 'top'
-      ctx.fillText('↳ approved from phone', 30, H - 44)
-      ctx.globalAlpha = 1
-    }
-    lap.tex.needsUpdate = true
-  }
-
-  function drawPhone(s, time) {
-    const { ctx, c } = ph
-    const W = c.width, H = c.height
-    ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H)
-    // status bar
-    ctx.textBaseline = 'middle'; ctx.fillStyle = '#e8edf6'; ctx.font = `600 20px -apple-system, Inter, sans-serif`
-    ctx.fillText('9:41', 34, 34)
-    ctx.fillStyle = '#e8edf6'; roundRect(ctx, W - 74, 26, 40, 17, 4); ctx.fill()
-    // tabs
-    const tabs = [['api', s.waiting], ['web', false], ['logs', false]]
-    let x = 16
-    tabs.forEach(([name, wait], i) => {
-      const w = 104
-      ctx.fillStyle = i === 0 ? 'rgba(59,140,255,0.18)' : '#121826'
-      ctx.strokeStyle = i === 0 ? '#3b8cff' : '#263044'; ctx.lineWidth = 2
-      roundRect(ctx, x, 64, w, 52, 10); ctx.fill(); ctx.stroke()
-      ctx.fillStyle = '#e8edf6'; ctx.font = `600 18px ${MONO}`; ctx.fillText(name, x + 14, 83)
-      ctx.fillStyle = '#8d97ab'; ctx.font = `400 13px ${MONO}`; ctx.fillText(i === 0 ? 'claude' : i === 1 ? 'npm' : 'zsh', x + 14, 102)
-      if (wait) { ctx.fillStyle = '#f2b84b'; ctx.beginPath(); ctx.arc(x + w - 13, 76, 6, 0, 7); ctx.fill() }
-      x += w + 8
+    const burst = s.approved ? Math.max(0, 1 - s.tapAt / 1.4) : 0
+    ins.forEach((c, i) => {
+      const u = Math.max(0, 1 - (s.tapAt * 1.1 + i * 0.045))
+      const p = path.getPointAtLength(u * len)
+      c.setAttribute('cx', p.x); c.setAttribute('cy', p.y)
+      c.setAttribute('r', (burst * 4.2).toFixed(2))
     })
-    ctx.strokeStyle = '#3b8cff'; ctx.lineWidth = 2; roundRect(ctx, x, 64, 50, 52, 10); ctx.stroke()
-    ctx.fillStyle = '#3b8cff'; ctx.font = `400 30px Inter, sans-serif`; ctx.fillText('+', x + 16, 90)
-    let y = 130
-    if (s.waiting) {
-      ctx.fillStyle = 'rgba(242,184,75,0.16)'; ctx.fillRect(0, y, W, 44)
-      ctx.fillStyle = '#f2b84b'; ctx.font = `600 16px ${MONO}`
-      ctx.fillText('⚠ Claude needs your permission', 16, y + 22)
-      y += 52
-    }
-    const blink = Math.floor(time * 2) % 2 === 0
-    y = drawLines(ctx, s, 16, y + 10, 27, 16, W - 32, blink)
-    if (s.ask) drawAsk(ctx, 14, y + 4, W - 28, 15, 0, true)
-    // key bar
-    const kb = H - 168
-    ctx.fillStyle = '#121826'; ctx.fillRect(0, kb, W, 168)
-    const keys = ['Esc', 'Tab', '↑', '↓', '⏎', '^C']
-    const kw = (W - 16 * 2 - 8 * (keys.length - 1)) / keys.length
-    keys.forEach((k, i) => {
-      const kx = 16 + i * (kw + 8)
-      const hot = k === '⏎' && s.ask && (s.t % LOOP) > 7.6
-      const tapped = k === '⏎' && s.approved && s.tapAt < 0.5
-      ctx.fillStyle = tapped ? '#3b8cff' : hot ? 'rgba(59,140,255,0.25)' : '#0b0f17'
-      ctx.strokeStyle = hot || tapped ? '#3b8cff' : '#263044'; ctx.lineWidth = 2
-      roundRect(ctx, kx, kb + 16, kw, 50, 10); ctx.fill(); ctx.stroke()
-      ctx.fillStyle = '#e8edf6'; ctx.font = `600 18px Inter, sans-serif`; ctx.textAlign = 'center'
-      ctx.fillText(k, kx + kw / 2, kb + 41); ctx.textAlign = 'left'
-    })
-    ctx.strokeStyle = '#263044'; roundRect(ctx, 16, kb + 82, W - 120, 50, 10); ctx.stroke()
-    ctx.fillStyle = '#5c6679'; ctx.font = `400 17px Inter, sans-serif`; ctx.fillText('Type and send…', 30, kb + 107)
-    ctx.fillStyle = '#3b8cff'; roundRect(ctx, W - 96, kb + 82, 80, 50, 10); ctx.fill()
-    ctx.fillStyle = '#fff'; ctx.font = `600 17px Inter, sans-serif`; ctx.fillText('Send', W - 77, kb + 107)
-    // finger tap ripple on ⏎
-    if (s.approved && s.tapAt < 0.8) {
-      const kx = 16 + 4 * (kw + 8) + kw / 2
-      const r = 10 + s.tapAt * 90
-      ctx.strokeStyle = `rgba(127,178,255,${1 - s.tapAt / 0.8})`; ctx.lineWidth = 4
-      ctx.beginPath(); ctx.arc(kx, kb + 41, r, 0, 7); ctx.stroke()
-    }
-    ph.tex.needsUpdate = true
+    if (!reduce) requestAnimationFrame(tick)
   }
+  requestAnimationFrame(tick)
 
-  // ---------- devices ----------
-  const metal = new THREE.MeshStandardMaterial({ color: 0x9aa3b2, metalness: 0.85, roughness: 0.32 })
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1c212b, metalness: 0.7, roughness: 0.45 })
-  const keyMat = new THREE.MeshStandardMaterial({ color: 0x11151d, metalness: 0.2, roughness: 0.8 })
-
-  const laptop = new THREE.Group()
-  const base = new THREE.Mesh(new RoundedBoxGeometry(3.4, 0.12, 2.3, 4, 0.05), metal)
-  laptop.add(base)
-  const kbd = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.0), keyMat)
-  kbd.rotation.x = -Math.PI / 2; kbd.position.set(0, 0.061, -0.35); laptop.add(kbd)
-  // key caps
-  const capGeo = new RoundedBoxGeometry(0.17, 0.03, 0.15, 2, 0.02)
-  const caps = new THREE.InstancedMesh(capGeo, darkMetal, 14 * 5)
-  let ci = 0
-  const m4 = new THREE.Matrix4()
-  for (let r = 0; r < 5; r++) for (let k = 0; k < 14; k++) {
-    m4.makeTranslation(-1.33 + k * 0.205, 0.075, -0.78 + r * 0.2); caps.setMatrixAt(ci++, m4)
+  // ---------- background: aurora shader ----------
+  const cv = document.getElementById('bg')
+  const gl = cv.getContext('webgl', { antialias: false, premultipliedAlpha: false })
+  if (!gl) return
+  const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'
+  const fs = `precision mediump float;
+uniform vec2 r;uniform float t;uniform float sc;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);vec2 u=f*f*(3.-2.*f);
+ return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.02+vec2(1.7,9.2);a*=.5;}return v;}
+void main(){
+ vec2 uv=gl_FragCoord.xy/r;vec2 p=(gl_FragCoord.xy-.5*r)/r.y;
+ p.y+=sc*.35;
+ float tt=t*.04;
+ vec2 q=vec2(fbm(p*1.3+tt),fbm(p*1.3-tt+3.1));
+ float f=fbm(p*1.6+2.2*q+vec2(tt*1.5,-tt));
+ vec3 base=vec3(.012,.018,.035);
+ vec3 blue=vec3(.09,.27,.75);vec3 teal=vec3(.05,.55,.45);vec3 vio=vec3(.28,.16,.62);
+ vec3 col=base;
+ col=mix(col,blue,smoothstep(.45,.95,f)*.55);
+ col=mix(col,teal,smoothstep(.55,1.,q.x*f*1.6)*.35);
+ col=mix(col,vio,smoothstep(.6,1.,q.y*f*1.5)*.22);
+ float band=exp(-pow((p.y-.25+.15*sin(p.x*1.6+t*.12))*3.2,2.));
+ col+=band*vec3(.05,.12,.25)*(.6+.4*f);
+ col*=1.-.55*length(uv-vec2(.5,.45));
+ gl_FragColor=vec4(col,1.);
+}`
+  function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s }
+  const prog = gl.createProgram()
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog)
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return
+  gl.useProgram(prog)
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf)
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+  const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
+  const uR = gl.getUniformLocation(prog, 'r'), uT = gl.getUniformLocation(prog, 't'), uS = gl.getUniformLocation(prog, 'sc')
+  function size() {
+    const d = Math.min(devicePixelRatio, 1.5) * 0.6 // soft background: render at reduced resolution
+    cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d)
+    gl.viewport(0, 0, cv.width, cv.height)
   }
-  laptop.add(caps)
-  const pad = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.62), new THREE.MeshStandardMaterial({ color: 0x8c95a5, metalness: 0.8, roughness: 0.25 }))
-  pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.062, 0.68); laptop.add(pad)
-
-  const lid = new THREE.Group()
-  lid.position.set(0, 0.06, -1.15)
-  lid.rotation.x = -0.2
-  const lidBody = new THREE.Mesh(new RoundedBoxGeometry(3.4, 2.2, 0.08, 4, 0.04), metal)
-  lidBody.position.y = 1.1; lid.add(lidBody)
-  const bezel = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.1), new THREE.MeshBasicMaterial({ color: 0x05070b }))
-  bezel.position.set(0, 1.1, 0.041); lid.add(bezel)
-  const lapScreen = new THREE.Mesh(new THREE.PlaneGeometry(3.12, 1.95), new THREE.MeshBasicMaterial({ map: lap.tex, toneMapped: false }))
-  lapScreen.position.set(0, 1.12, 0.043); lid.add(lapScreen)
-  laptop.add(lid)
-
-  const phone = new THREE.Group()
-  const body = new THREE.Mesh(new RoundedBoxGeometry(1.05, 2.15, 0.11, 6, 0.14), darkMetal)
-  phone.add(body)
-  const phoneRim = new THREE.Mesh(new RoundedBoxGeometry(1.08, 2.18, 0.08, 6, 0.15), metal)
-  phone.add(phoneRim)
-  const phScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 2.0), new THREE.MeshBasicMaterial({ map: ph.tex, toneMapped: false }))
-  phScreen.position.z = 0.057; phone.add(phScreen)
-  const island = new THREE.Mesh(new RoundedBoxGeometry(0.26, 0.07, 0.01, 2, 0.03), new THREE.MeshBasicMaterial({ color: 0x000000 }))
-  island.position.set(0, 0.93, 0.063); phone.add(island)
-
-  scene.add(laptop, phone)
-
-  // floor glow + grid
-  const grid = new THREE.GridHelper(60, 60, 0x1b2a48, 0x0e1626)
-  grid.position.y = -1.35; grid.material.transparent = true; grid.material.opacity = 0.55
-  scene.add(grid)
-  const glowTex = (() => {
-    const c = document.createElement('canvas'); c.width = c.height = 256
-    const g = c.getContext('2d'); const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128)
-    gr.addColorStop(0, 'rgba(59,140,255,0.28)'); gr.addColorStop(0.5, 'rgba(46,230,166,0.05)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
-    g.fillStyle = gr; g.fillRect(0, 0, 256, 256)
-    return new THREE.CanvasTexture(c)
-  })()
-  const floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(14, 9), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
-  floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = -1.33; scene.add(floorGlow)
-
-  // starfield
-  const starGeo = new THREE.BufferGeometry()
-  const N = small() ? 700 : 1500
-  const pos = new Float32Array(N * 3)
-  for (let i = 0; i < N; i++) {
-    const r = 18 + Math.random() * 40, th = Math.random() * Math.PI * 2, ph2 = Math.acos(2 * Math.random() - 1)
-    pos[i * 3] = r * Math.sin(ph2) * Math.cos(th); pos[i * 3 + 1] = Math.abs(r * Math.cos(ph2)) * 0.6 - 2; pos[i * 3 + 2] = r * Math.sin(ph2) * Math.sin(th) - 10
+  size(); addEventListener('resize', size)
+  function draw(now) {
+    gl.uniform2f(uR, cv.width, cv.height)
+    gl.uniform1f(uT, reduce ? 20 : now / 1000)
+    gl.uniform1f(uS, scrollY / Math.max(1, document.body.scrollHeight - innerHeight))
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+    if (!reduce) requestAnimationFrame(draw)
   }
-  starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-  const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x9fb8ff, size: 0.07, transparent: true, opacity: 0.7, fog: false }))
-  scene.add(stars)
-
-  // ---------- layout (responsive) ----------
-  const tubeGroup = new THREE.Group(); scene.add(tubeGroup)
-  let curve
-  const tubeMat = new THREE.MeshBasicMaterial({ color: 0x3b8cff, transparent: true, opacity: 0.32, toneMapped: false })
-  const tubeGlowMat = new THREE.MeshBasicMaterial({ color: 0x3b8cff, transparent: true, opacity: 0.07, toneMapped: false, depthWrite: false })
-  const P = 26
-  const sphere = new THREE.SphereGeometry(0.045, 12, 12)
-  const outPk = new THREE.InstancedMesh(sphere, new THREE.MeshBasicMaterial({ color: 0x7fb2ff, toneMapped: false }), P)
-  const inPk = new THREE.InstancedMesh(sphere, new THREE.MeshBasicMaterial({ color: 0x2ee6a6, toneMapped: false }), 10)
-  scene.add(outPk, inPk)
-
-  function layout() {
-    const portrait = innerWidth / innerHeight < 0.9
-    if (portrait) {
-      laptop.position.set(-0.55, -0.2, -0.6); laptop.rotation.set(0.05, 0.28, 0); laptop.scale.setScalar(0.85)
-      phone.position.set(1.15, 0.65, 1.2); phone.rotation.set(-0.05, -0.32, 0.04); phone.scale.setScalar(0.85)
-    } else {
-      laptop.position.set(-1.8, -0.35, 0); laptop.rotation.set(0.06, 0.32, 0); laptop.scale.setScalar(1)
-      phone.position.set(2.35, 0.35, 0.9); phone.rotation.set(-0.06, -0.38, 0.05); phone.scale.setScalar(1)
-    }
-    scene.updateMatrixWorld(true)
-    const a = lapScreen.getWorldPosition(new THREE.Vector3())
-    const b = phScreen.getWorldPosition(new THREE.Vector3())
-    a.z += 0.05; b.z += 0.05
-    const mid = a.clone().lerp(b, 0.5); mid.y += portrait ? 1.6 : 2.1; mid.z += 0.6
-    curve = new THREE.CatmullRomCurve3([a, a.clone().lerp(mid, 0.5).add(new THREE.Vector3(0, 0.4, 0.2)), mid, b.clone().lerp(mid, 0.5).add(new THREE.Vector3(0, 0.4, 0.2)), b])
-    tubeGroup.clear()
-    tubeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.012, 8), tubeMat))
-    tubeGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.06, 12), tubeGlowMat))
-  }
-  layout()
-
-  // ---------- camera choreography ----------
-  // One keyframe per section: hero, how, features, install, security, final.
-  const KF = [
-    { p: [-1.8, 1.6, 14], l: [-2.9, 0.8, 0] },
-    { p: [4.2, 1.6, 7.2], l: [-0.6, 0.6, 0] },
-    { p: [-4.4, 1.1, 6.6], l: [1.0, 0.5, 0.4] },
-    { p: [-0.4, 3.6, 8.6], l: [0.2, 0.3, 0] },
-    { p: [0.2, 0.6, 7.8], l: [0.2, 0.5, 0] },
-    { p: [0, 2.2, 12], l: [0.2, 0.6, 0] },
-  ].map((k) => ({ p: new THREE.Vector3(...k.p), l: new THREE.Vector3(...k.l) }))
-  // Narrow screens: hero text on top, devices pushed to the bottom.
-  const KF0_NARROW = { p: new THREE.Vector3(0, 2.6, 12.5), l: new THREE.Vector3(0, 2.7, 0) }
-  const KF0_WIDE = KF[0]
-  const sections = [...document.querySelectorAll('main > section')]
-  function scrollProgress() {
-    const mid = scrollY + innerHeight * 0.5
-    for (let i = 0; i < sections.length - 1; i++) {
-      const a = sections[i].offsetTop + sections[i].offsetHeight * 0.5
-      const b = sections[i + 1].offsetTop + sections[i + 1].offsetHeight * 0.5
-      if (mid < b) return i + Math.max(0, Math.min(1, (mid - a) / (b - a)))
-    }
-    return sections.length - 1
-  }
-  const ease = (x) => x * x * (3 - 2 * x)
-  const camTarget = new THREE.Vector3(), lookTarget = new THREE.Vector3(), lookNow = KF[0].l.clone()
-  const pointer = new THREE.Vector2()
-  addEventListener('pointermove', (e) => { pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5) })
-
-  // ---------- post ----------
-  let composer = null
-  if (!small()) {
-    composer = new EffectComposer(renderer)
-    composer.addPass(new RenderPass(scene, camera))
-    composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.5, 0.82))
-    composer.addPass(new OutputPass())
-  }
-
-  addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight
-    camera.updateProjectionMatrix()
-    renderer.setSize(innerWidth, innerHeight)
-    composer?.setSize(innerWidth, innerHeight)
-    layout()
-  })
-
-  // ---------- loop ----------
-  const clock = new THREE.Clock()
-  const tmp = new THREE.Object3D()
-  let lastDraw = -1
-  function frame() {
-    const time = reduce ? 9.0 : clock.getElapsedTime()
-    const s = storyState(time)
-    // redraw screens at ~30fps
-    if (time - lastDraw > 1 / 30 || reduce) { drawLaptop(s, time); drawPhone(s, time); lastDraw = time }
-
-    // float
-    const portrait = innerWidth / innerHeight < 0.9
-    phone.position.y = (portrait ? 0.65 : 0.35) + Math.sin(time * 1.1) * 0.08
-    phone.rotation.z = 0.05 + Math.sin(time * 0.8) * 0.02
-    laptop.position.y = (portrait ? -0.2 : -0.35) + Math.sin(time * 0.9 + 1) * 0.03
-    stars.rotation.y = time * 0.006
-
-    // packets: steady laptop→phone stream; a burst phone→laptop when you tap
-    for (let i = 0; i < P; i++) {
-      const u = (time * 0.18 + i / P) % 1
-      tmp.position.copy(curve.getPointAt(u))
-      const sc = 0.6 + 0.6 * Math.sin(u * Math.PI)
-      tmp.scale.setScalar(sc); tmp.updateMatrix(); outPk.setMatrixAt(i, tmp.matrix)
-    }
-    outPk.instanceMatrix.needsUpdate = true
-    const burst = s.approved ? Math.max(0, 1 - s.tapAt / 1.6) : 0
-    for (let i = 0; i < 10; i++) {
-      const u = 1 - Math.min(1, (s.approved ? s.tapAt * 0.9 : 0) + i * 0.05) % 1
-      tmp.position.copy(curve.getPointAt(Math.max(0, Math.min(1, u))))
-      tmp.scale.setScalar(burst * 1.6); tmp.updateMatrix(); inPk.setMatrixAt(i, tmp.matrix)
-    }
-    inPk.instanceMatrix.needsUpdate = true
-    tubeMat.color.setHex(s.waiting ? 0xf2b84b : 0x3b8cff)
-    tubeGlowMat.color.copy(tubeMat.color)
-
-    // camera follows scroll
-    KF[0] = innerWidth < 900 ? KF0_NARROW : KF0_WIDE
-    const pr = scrollProgress()
-    const i = Math.min(KF.length - 2, Math.floor(pr)), f = ease(pr - i)
-    camTarget.lerpVectors(KF[i].p, KF[i + 1].p, f)
-    lookTarget.lerpVectors(KF[i].l, KF[i + 1].l, f)
-    if (portrait) { camTarget.multiplyScalar(1.35); camTarget.y += 0.4 }
-    camTarget.x += pointer.x * 0.8; camTarget.y -= pointer.y * 0.5
-    const k = reduce ? 1 : 0.06
-    camera.position.lerp(camTarget, k)
-    lookNow.lerp(lookTarget, k)
-    camera.lookAt(lookNow)
-
-    composer ? composer.render() : renderer.render(scene, camera)
-    if (!reduce) requestAnimationFrame(frame)
-  }
-  if (reduce) {
-    frame()
-    addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true })
-  } else {
-    requestAnimationFrame(frame)
-  }
-  // redraw text once the web fonts arrive
-  document.fonts?.ready.then(() => { lastDraw = -1 })
-}
+  requestAnimationFrame(draw)
+  if (reduce) addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true })
+})()
 </script>
 </body>
 </html>
