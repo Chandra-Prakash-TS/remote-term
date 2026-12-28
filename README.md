@@ -57,7 +57,7 @@ free, there's no server to run, and the connection is encrypted end to end.
 
 | Where | What |
 |---|---|
-| Laptop | macOS (tested on macOS 26 / Apple Silicon). iTerm2 or Terminal.app. Go 1.24+ to install. |
+| Laptop | macOS (tested on macOS 26 / Apple Silicon). iTerm2 or Terminal.app. Go 1.21+ to install (Go fetches the required 1.26 toolchain automatically). |
 | Phone | iPhone or Android with a modern browser (Safari or Chrome). |
 | Both | The free [Tailscale](https://tailscale.com) app, signed in to the **same account**. |
 | Optional | [Claude Code](https://claude.com/claude-code) for the Claude-specific features. |
