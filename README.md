@@ -1,5 +1,7 @@
 # rt — your laptop terminals on your phone
 
+**Website:** https://chandra-prakash-ts.github.io/remote-term/
+
 `rt` mirrors the terminals on your Mac to your phone. You can see everything
 on screen, type into them, answer prompts such as Claude Code's option menus,
 switch between terminals as tabs, and start new ones. It works from anywhere
