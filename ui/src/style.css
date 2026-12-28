@@ -108,6 +108,7 @@ html, body {
   min-height: 0;
   overflow: hidden;
   padding: 4px;
+  touch-action: none; /* swipes are handled in main.ts */
 }
 #term { height: 100%; }
 .unfit #screen { overflow: auto; }

@@ -106,6 +106,7 @@ function applySize() {
 function attach(id: string) {
   current = id
   attached = id
+  cancelAnimationFrame(glide)
   store.set('rt.current', id)
   term.reset()
   send({ t: 'attach', id })
@@ -211,6 +212,97 @@ function connect() {
   }
 }
 
+// xterm.js only scrolls on wheel events, so swipes are handled here. Pointer
+// capture keeps a swipe alive when xterm re-renders the row under the finger.
+const screen = $('screen')
+const DRAG_START = 8 // px of movement before a tap becomes a swipe
+let swipe: { id: number; x: number; y: number; t: number; vx: number; vy: number; moved: boolean } | null = null
+let glide = 0
+let partial = 0 // px not yet turned into a whole line
+
+function scrollTermLines(lines: number, x: number, y: number) {
+  if (term.buffer.active.type === 'normal' && term.modes.mouseTrackingMode === 'none') {
+    term.scrollLines(lines)
+    return
+  }
+  // Full-screen apps scroll themselves: let xterm turn wheel ticks into what they expect.
+  const target = term.element?.querySelector('.xterm-screen')
+  for (let i = 0; i < Math.abs(lines); i++) {
+    target?.dispatchEvent(new WheelEvent('wheel', {
+      deltaY: Math.sign(lines), deltaMode: WheelEvent.DOM_DELTA_LINE,
+      clientX: x, clientY: y, bubbles: true, cancelable: true,
+    }))
+  }
+}
+
+// With Fit off the terminal can be bigger than the screen: pan that first, then the history.
+function scrollScreen(dx: number, dy: number, x: number, y: number) {
+  screen.scrollLeft += dx
+  const top = screen.scrollTop
+  screen.scrollTop += dy
+  partial += dy - (screen.scrollTop - top)
+  const rows = term.element?.querySelector('.xterm-screen')?.clientHeight ?? 0
+  const lineHeight = rows / term.rows || 15
+  const lines = Math.trunc(partial / lineHeight)
+  if (!lines) return
+  partial -= lines * lineHeight
+  scrollTermLines(lines, x, y)
+}
+
+screen.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' || !e.isPrimary) return
+  cancelAnimationFrame(glide)
+  swipe = null
+  if ((e.target as Element).closest('.scrollbar')) return
+  partial = 0
+  swipe = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, vx: 0, vy: 0, moved: false }
+})
+
+screen.addEventListener('pointermove', (e) => {
+  if (!swipe || e.pointerId !== swipe.id) return
+  const dx = swipe.x - e.clientX
+  const dy = swipe.y - e.clientY
+  if (!swipe.moved) {
+    if (Math.hypot(dx, dy) < DRAG_START) return
+    swipe.moved = true
+    screen.setPointerCapture(e.pointerId)
+  }
+  const dt = Math.max(1, e.timeStamp - swipe.t)
+  swipe.vx = 0.7 * (dx / dt) + 0.3 * swipe.vx
+  swipe.vy = 0.7 * (dy / dt) + 0.3 * swipe.vy
+  swipe.x = e.clientX
+  swipe.y = e.clientY
+  swipe.t = e.timeStamp
+  scrollScreen(dx, dy, e.clientX, e.clientY)
+})
+
+screen.addEventListener('pointerup', (e) => {
+  if (!swipe || e.pointerId !== swipe.id) return
+  const { x, y, t, moved } = swipe
+  let { vx, vy } = swipe
+  swipe = null
+  if (!moved || e.timeStamp - t > 80) return // finger rested before lifting
+  let last = performance.now()
+  const step = (now: number) => {
+    const dt = Math.min(50, Math.max(0, now - last))
+    last = now
+    scrollScreen(vx * dt, vy * dt, x, y)
+    const decay = Math.exp(-dt / 325)
+    vx *= decay
+    vy *= decay
+    if (Math.hypot(vx, vy) > 0.03) glide = requestAnimationFrame(step)
+  }
+  glide = requestAnimationFrame(step)
+})
+screen.addEventListener('pointercancel', () => (swipe = null))
+
+// Typing from the phone's own controls jumps back to the live output.
+function userInput(text: string) {
+  cancelAnimationFrame(glide)
+  term.scrollToBottom()
+  input(text)
+}
+
 // Extra keys a phone keyboard doesn't have. Arrows respect the app's cursor mode.
 const arrow = (c: string) => (term.modes.applicationCursorKeysMode ? '\x1bO' : '\x1b[') + c
 const keys: [string, () => string][] = [
@@ -236,7 +328,7 @@ const keyButton = (label: string, onTap: () => void) => {
   keyBar.append(b)
   return b
 }
-for (const [label, seq] of keys) keyButton(label, () => input(seq()))
+for (const [label, seq] of keys) keyButton(label, () => userInput(seq()))
 const fitButton = keyButton('Fit', () => {
   fit = !fit
   store.set('rt.fit', fit ? 'on' : 'off')
@@ -249,9 +341,9 @@ keyButton('⌨', () => term.focus())
 $('compose').addEventListener('submit', (e) => {
   e.preventDefault()
   const line = $<HTMLInputElement>('line')
-  if (line.value) input(line.value)
+  if (line.value) userInput(line.value)
   // Send Enter separately so TUIs (e.g. Claude Code) treat it as submit, not part of a paste.
-  setTimeout(() => input('\r'), 60)
+  setTimeout(() => userInput('\r'), 60)
   line.value = ''
 })
 
