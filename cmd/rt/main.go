@@ -1,8 +1,9 @@
 // rt mirrors terminal sessions to your phone.
 //
-//	rt [command...]   run command (default: $SHELL) in a mirrored terminal
+//	rt [command...]   run command (default: your shell) in a mirrored terminal
 //	rt daemon         run the hub that phones connect to (auto-started by rt)
 //	rt new [cmd...]   open a new mirrored terminal window (like the phone's "+")
+//	rt restart        restart the daemon (after an upgrade)
 //	rt url            print the phone link + QR code
 //	rt notify [text]  mark the current session as waiting for input (Claude Code hook)
 package main
@@ -40,12 +41,17 @@ func main() {
 			os.Exit(runURL())
 		case "new":
 			os.Exit(runNew(args[1:]))
+		case "restart":
+			os.Exit(runRestart())
+		case "__open":
+			os.Exit(runOpen(args[1:]))
 		case "notify":
 			os.Exit(runNotify(args[1:]))
 		case "help", "-h", "--help":
-			fmt.Println("usage: rt [command...] | rt new [--dir DIR] [command...] | rt url | rt notify [text]")
-			fmt.Println("       rt daemon [--port 7681] [--terminal auto|iterm|terminal|background] [--addr HOST:PORT]")
-			fmt.Println("use `rt -- <cmd>` to run a command named like a subcommand (daemon, new, url, notify)")
+			fmt.Println("usage: rt [command...] | rt new [--dir DIR] [command...] | rt url | rt restart | rt notify [text]")
+			fmt.Println("       rt daemon [--port 7681] [--terminal NAME] [--addr HOST:PORT]")
+			fmt.Println("       NAME is " + termChoices)
+			fmt.Println("use `rt -- <cmd>` to run a command named like a subcommand (daemon, new, url, restart, notify)")
 			return
 		case "--":
 			args = args[1:]

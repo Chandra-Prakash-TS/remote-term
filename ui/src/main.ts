@@ -88,7 +88,7 @@ function decode(b64: string): Uint8Array {
 }
 
 const currentSession = () => sessions.find((s) => s.id === current)
-const basename = (p: string) => p.split(/\s+/)[0].split('/').pop() || p
+const basename = (p: string) => p.split(/\s+/)[0].split(/[\\/]/).pop() || p
 
 // Fit: the phone dictates the PTY size. Otherwise mirror the laptop's size and scroll.
 function applySize() {
@@ -377,7 +377,7 @@ let preset = 'claude'
 const dirInput = $<HTMLInputElement>('dir')
 const cmdInput = $<HTMLInputElement>('cmd')
 
-const shortDir = (d: string) => (d === '~' ? '~ home' : d.split('/').filter(Boolean).slice(-2).join('/'))
+const shortDir = (d: string) => (d === '~' ? '~ home' : d.split(/[\\/]/).filter(Boolean).slice(-2).join('/'))
 
 function chip(label: string, on: boolean, onTap: () => void, title?: string) {
   const b = document.createElement('button')

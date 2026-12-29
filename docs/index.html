@@ -4,9 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>rt — Terminals in Your Pocket</title>
-<meta name="description" content="rt mirrors the terminals on your Mac to your phone. Watch Claude Code work, answer its prompts and start new sessions from anywhere. Open source, private, over Tailscale." />
+<meta name="description" content="rt mirrors the terminals on your Mac, Windows or Linux computer to your phone. Watch Claude Code work, answer its prompts and start new sessions from anywhere. Open source, private, over Tailscale." />
 <meta property="og:title" content="rt — your terminal, in your pocket" />
-<meta property="og:description" content="Mirror and control the terminals on your Mac from your phone. Built for Claude Code." />
+<meta property="og:description" content="Mirror and control the terminals on your Mac, Windows or Linux computer from your phone. Built for Claude Code." />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0a0a'/%3E%3Cpath d='M17 22l10 10-10 10' stroke='%23fff' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M33 43h14' stroke='%233b82f6' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -426,9 +426,9 @@
 
   <!-- HERO -->
   <section class="hero">
-    <span class="tag"><i></i>Open source · Built for Claude Code</span>
+    <span class="tag"><i></i>macOS, Windows and Linux · Built for Claude Code</span>
     <h1>Your terminal,<br /><span class="dim">in your pocket.</span></h1>
-    <p class="sub">Mirror and control your Mac's terminals from your phone.</p>
+    <p class="sub">Mirror and control your laptop's terminals from your phone.</p>
     <div class="cta">
       <a class="btn solid" href="#install">Get started</a>
       <a class="btn" href="https://github.com/Chandra-Prakash-TS/remote-term" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
@@ -518,7 +518,7 @@
         <div class="pw enc" data-f="output|alert" data-b="⏎"><span class="wl">WireGuard</span></div>
         <div class="pn"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div><b>Phone</b><small>anywhere</small></div>
       </div>
-      <div class="legend"><span><i style="background: var(--accent)"></i>to your phone</span><span><i style="background: #22c55e"></i>back to your Mac</span></div>
+      <div class="legend"><span><i style="background: var(--accent)"></i>to your phone</span><span><i style="background: #22c55e"></i>back to your laptop</span></div>
       <div class="ctrls"><button class="btn" id="pipeOut"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 17 6-6-6-6"/><path d="M12 19h8"/></svg>Claude prints a line</button><button class="btn" id="pipeKey"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>Press ⏎ on your phone</button></div>
     </div>
   </section>
@@ -586,7 +586,7 @@
     <div class="panel reveal">
       <div class="any" id="sAny" title="Click a place">
         <svg aria-hidden="true"><path id="anyPath" /><g id="anyPk"></g></svg>
-        <div class="any-mac" id="anyMac"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></div><b>Your Mac</b><small>at home</small></div>
+        <div class="any-mac" id="anyMac"><div class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></svg></div><b>Your laptop</b><small>at home</small></div>
         <div class="places">
           <div class="place on"><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M6 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/></svg></div><b>Café</b><small>Wi-Fi</small></div>
           <div class="place"><div class="box"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/></svg></div><b>Train</b><small>5G</small></div>
@@ -618,7 +618,7 @@
 
   <!-- 7 INSTALL -->
   <section class="band chapter" id="install">
-    <div class="head reveal"><span class="n">07</span><h2>Install in 60 seconds.</h2><p>Tailscale on your Mac and phone, same account. Then:</p></div>
+    <div class="head reveal"><span class="n">07</span><h2>Install in 60 seconds.</h2><p>Tailscale on your laptop and phone, same account. macOS, Windows or Linux.</p></div>
     <div class="panel reveal" id="sInstall">
       <div class="split">
         <div class="mt" style="width: min(560px, 100%)"><div class="mt-bar"><span class="lights"><i></i><i></i><i></i></span><span class="t">zsh — iTerm2</span></div><div class="mt-body" id="inTerm" style="min-height: 330px"></div></div>
@@ -631,7 +631,9 @@
         </div></div>
       </div>
       <div class="copyrow">
-        <div class="cmd"><span class="p">$</span><code>brew install --cask tailscale</code><button class="copy" data-copy="brew install --cask tailscale" aria-label="Copy"></button></div>
+        <div class="cmd"><span class="p">macOS</span><code>brew install --cask tailscale</code><button class="copy" data-copy="brew install --cask tailscale" aria-label="Copy"></button></div>
+        <div class="cmd"><span class="p">Windows</span><code>winget install Tailscale.Tailscale</code><button class="copy" data-copy="winget install Tailscale.Tailscale" aria-label="Copy"></button></div>
+        <div class="cmd"><span class="p">Linux</span><code>curl -fsSL https://tailscale.com/install.sh | sh</code><button class="copy" data-copy="curl -fsSL https://tailscale.com/install.sh | sh" aria-label="Copy"></button></div>
         <div class="cmd"><span class="p">$</span><code>go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest</code><button class="copy" data-copy="go install github.com/Chandra-Prakash-TS/remote-term/cmd/rt@latest" aria-label="Copy"></button></div>
         <div class="cmd"><span class="p">$</span><code>rt claude</code><button class="copy" data-copy="rt claude" aria-label="Copy"></button></div>
         <div class="cmd"><span class="p">$</span><code>rt url</code><button class="copy" data-copy="rt url" aria-label="Copy"></button></div>

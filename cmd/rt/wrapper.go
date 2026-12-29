@@ -3,18 +3,16 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"os/exec"
-	"os/signal"
 	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 
-	"github.com/creack/pty"
 	"golang.org/x/term"
 )
 
@@ -153,32 +151,34 @@ func (u *uplink) run(l *link, down chan struct{}, hello func() Msg, onMsg func(M
 	}
 }
 
+type winsize struct{ Cols, Rows int }
+
 // sizer owns the PTY size. The local terminal sets it, unless a phone
 // viewing in "fit" mode has taken it over.
 type sizer struct {
 	mu     sync.Mutex
-	ptmx   *os.File
-	local  pty.Winsize
-	remote *pty.Winsize
-	sent   pty.Winsize
+	pty    *ptyProc
+	local  winsize
+	remote *winsize
+	sent   winsize
 	up     *uplink
 }
 
-func (s *sizer) setLocal(ws pty.Winsize) {
+func (s *sizer) setLocal(ws winsize) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.local = ws
 	s.applyLocked()
 }
 
-func (s *sizer) setRemote(ws *pty.Winsize) {
+func (s *sizer) setRemote(ws *winsize) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.remote = ws
 	s.applyLocked()
 }
 
-func (s *sizer) current() pty.Winsize {
+func (s *sizer) current() winsize {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.sent
@@ -189,24 +189,24 @@ func (s *sizer) applyLocked() {
 	if s.remote != nil {
 		ws = *s.remote
 	}
-	_ = pty.Setsize(s.ptmx, &ws)
+	_ = s.pty.Resize(ws)
 	if ws != s.sent {
 		s.sent = ws
-		s.up.send(Msg{T: "size", Cols: int(ws.Cols), Rows: int(ws.Rows)})
+		s.up.send(Msg{T: "size", Cols: ws.Cols, Rows: ws.Rows})
 	}
 }
 
-func localSize() pty.Winsize {
+func localSize() winsize {
 	c, r, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil || c <= 0 || r <= 0 {
 		c, r = 80, 24
 	}
-	return pty.Winsize{Cols: uint16(c), Rows: uint16(r)}
+	return winsize{Cols: c, Rows: r}
 }
 
 func runWrapper(args []string) int {
 	if len(args) == 0 {
-		args = []string{defaultShell()}
+		args = defaultShell()
 	}
 	// Already inside a mirrored session (e.g. auto-wrap from .zshrc), or not
 	// attached to a terminal: just run the command.
@@ -220,46 +220,32 @@ func runWrapper(args []string) int {
 		return 127
 	}
 	id := randHex(4)
-	cmd := exec.Command(path, args[1:]...)
-	cmd.Env = append(os.Environ(), "RT_SESSION="+id)
-
 	up := &uplink{}
 	sz := &sizer{local: localSize(), up: up}
 	sz.sent = sz.local
-	// Like pty.Start, but we keep our copy of the tty open until the output is
-	// drained: on macOS, output still buffered when the last tty fd closes is
-	// discarded, which loses everything a quick command (rt ls) prints.
-	ptmx, tty, err := pty.Open()
+	p, err := startPTY(path, args[1:], "", append(os.Environ(), "RT_SESSION="+id), sz.local)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "rt: %v\n", err)
 		return 1
 	}
-	defer ptmx.Close()
-	sz.ptmx = ptmx
-	_ = pty.Setsize(ptmx, &sz.local)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = tty, tty, tty
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true, Setctty: true}
-	if err := cmd.Start(); err != nil {
-		tty.Close()
-		fmt.Fprintf(os.Stderr, "rt: %v\n", err)
-		return 1
-	}
+	defer p.Close()
+	sz.pty = p
 
 	cwd, _ := os.Getwd()
 	hello := func() Msg {
 		ws := sz.current()
 		return Msg{
 			T: "hello", ID: id, Name: filepath.Base(cwd), Cwd: cwd,
-			Cmd: strings.Join(args, " "), Cols: int(ws.Cols), Rows: int(ws.Rows),
+			Cmd: strings.Join(args, " "), Cols: ws.Cols, Rows: ws.Rows,
 		}
 	}
 	onMsg := func(m Msg) {
 		switch m.T {
 		case "in":
-			_, _ = ptmx.Write(m.D)
+			_, _ = p.Write(m.D)
 		case "resize":
 			if m.Cols >= 10 && m.Rows >= 5 {
-				sz.setRemote(&pty.Winsize{Cols: uint16(m.Cols), Rows: uint16(m.Rows)})
+				sz.setRemote(&winsize{Cols: m.Cols, Rows: m.Rows})
 			}
 		case "resize_reset":
 			sz.setRemote(nil)
@@ -277,14 +263,8 @@ func runWrapper(args []string) int {
 		defer func() { _ = term.Restore(int(os.Stdin.Fd()), old) }()
 	}
 
-	winch := make(chan os.Signal, 1)
-	signal.Notify(winch, syscall.SIGWINCH)
-	defer signal.Stop(winch)
-	go func() {
-		for range winch {
-			sz.setLocal(localSize())
-		}
-	}()
+	defer prepareConsole()()
+	watchSize(func() { sz.setLocal(localSize()) })
 
 	// Local keyboard -> PTY. Typing locally also clears the "waiting" badge.
 	go func() {
@@ -292,8 +272,11 @@ func runWrapper(args []string) int {
 		var lastActivity time.Time
 		for {
 			n, err := os.Stdin.Read(buf)
+			if n == 0 && err == io.EOF && eofInput != "" {
+				n, err = copy(buf, eofInput), nil
+			}
 			if n > 0 {
-				_, _ = ptmx.Write(buf[:n])
+				_, _ = p.Write(buf[:n])
 				if time.Since(lastActivity) > 2*time.Second {
 					lastActivity = time.Now()
 					up.send(Msg{T: "activity"})
@@ -312,7 +295,7 @@ func runWrapper(args []string) int {
 		defer close(outDone)
 		buf := make([]byte, 32*1024)
 		for {
-			n, err := ptmx.Read(buf)
+			n, err := p.Read(buf)
 			if n > 0 {
 				lastOut.Store(time.Now().UnixNano())
 				_, _ = os.Stdout.Write(buf[:n])
@@ -324,21 +307,20 @@ func runWrapper(args []string) int {
 		}
 	}()
 
-	waitErr := cmd.Wait()
+	code := p.Wait()
 	// Let the reader catch up (until output has been quiet for 50ms, at most
-	// 1s), then close our tty so the reader sees EOF.
+	// 1s), then hang up so the reader sees EOF.
 	for deadline := time.Now().Add(time.Second); time.Now().Before(deadline); {
 		if time.Since(time.Unix(0, lastOut.Load())) > 50*time.Millisecond {
 			break
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	tty.Close()
+	p.Hangup()
 	select {
 	case <-outDone:
 	case <-time.After(300 * time.Millisecond):
 	}
-	code := exitCode(cmd, waitErr)
 	up.send(Msg{T: "exit", Code: code})
 	return code
 }
@@ -381,44 +363,46 @@ func joinArgs(args []string) string {
 	}
 	quoted := make([]string, len(args))
 	for i, a := range args {
-		if a != "" && strings.Trim(a, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./=:@%+,") == "" {
-			quoted[i] = a
-		} else {
-			quoted[i] = shQuote(a)
-		}
+		quoted[i] = quoteUnlessPlain(a)
 	}
 	return strings.Join(quoted, " ")
 }
 
-func defaultShell() string {
-	if sh := os.Getenv("SHELL"); sh != "" {
-		return sh
+func quoteUnlessPlain(a string) string {
+	if a != "" && strings.Trim(a, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_./=:@+,") == "" {
+		return a
 	}
-	return "/bin/zsh"
+	return quoteArg(a)
 }
 
-func exitCode(cmd *exec.Cmd, err error) int {
-	if cmd.ProcessState == nil {
-		if err != nil {
-			return 1
+// runRestart replaces the running daemon, e.g. after an upgrade. Sessions in
+// terminal windows reconnect to the new one by themselves.
+func runRestart() int {
+	if c, err := net.DialTimeout("unix", sockPath(), 300*time.Millisecond); err == nil {
+		_ = json.NewEncoder(c).Encode(Msg{T: "stop"})
+		c.Close()
+		for i := 0; ; i++ {
+			time.Sleep(100 * time.Millisecond)
+			c, err := net.DialTimeout("unix", sockPath(), 300*time.Millisecond)
+			if err != nil {
+				break
+			}
+			c.Close()
+			if i == 30 {
+				fmt.Fprintln(os.Stderr, "rt: the running daemon didn't stop (it may be an older version); end its process and try again")
+				return 1
+			}
 		}
-		return 0
 	}
-	if ws, ok := cmd.ProcessState.Sys().(syscall.WaitStatus); ok && ws.Signaled() {
-		return 128 + int(ws.Signal())
+	for i := 0; i < 3; i++ { // the old one may take a moment to let go of its lock
+		if c := dialDaemon(); c != nil {
+			c.Close()
+			fmt.Println("rt daemon restarted")
+			return 0
+		}
 	}
-	return cmd.ProcessState.ExitCode()
-}
-
-func execDirect(args []string) int {
-	path, err := exec.LookPath(args[0])
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "rt: %v\n", err)
-		return 127
-	}
-	err = syscall.Exec(path, args, os.Environ())
-	fmt.Fprintf(os.Stderr, "rt: %v\n", err)
-	return 126
+	fmt.Fprintln(os.Stderr, "rt: couldn't start the daemon; see "+filepath.Join(rtDir(), "daemon.log"))
+	return 1
 }
 
 // dialDaemon connects to the daemon, starting it in the background if needed.
@@ -454,7 +438,7 @@ func startDaemonBackground() error {
 	defer logf.Close()
 	cmd := exec.Command(exe, "daemon")
 	cmd.Stdout, cmd.Stderr = logf, logf
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+	detachDaemon(cmd)
 	cmd.Env = envWithout("RT_SESSION")
 	if err := cmd.Start(); err != nil {
 		return err

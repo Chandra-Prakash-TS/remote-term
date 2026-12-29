@@ -108,6 +108,7 @@ type daemon struct {
 	sessions map[string]*session
 	clients  map[*client]bool
 	recent   []string
+	quit     chan struct{}
 }
 
 const maxRecent = 8
@@ -140,15 +141,13 @@ func (d *daemon) addRecentLocked(dir string) {
 func runDaemon(args []string) int {
 	fset := flag.NewFlagSet("daemon", flag.ContinueOnError)
 	port := fset.Int("port", 7681, "port for the phone UI")
-	addr := fset.String("addr", "", "listen on this address instead of Tailscale-only (e.g. :7681 for every network; less safe)")
-	terminal := fset.String("terminal", envOr("RT_TERMINAL", termAuto), "where phone-started terminals open: auto, iterm, terminal or background")
+	addr := fset.String("addr", os.Getenv("RT_ADDR"), "listen on this address instead of Tailscale-only (e.g. :7681 for every network; less safe)")
+	terminal := fset.String("terminal", envOr("RT_TERMINAL", termAuto), "where phone-started terminals open: "+termChoices)
 	if err := fset.Parse(args); err != nil {
 		return 2
 	}
-	switch *terminal {
-	case termAuto, termITerm, termTerminal, termBackground:
-	default:
-		fmt.Fprintf(os.Stderr, "rt: unknown --terminal %q (use auto, iterm, terminal or background)\n", *terminal)
+	if *terminal != termAuto && *terminal != termBackground && !validTerminal(*terminal) {
+		fmt.Fprintf(os.Stderr, "rt: unknown --terminal %q (use %s)\n", *terminal, termChoices)
 		return 2
 	}
 	if err := ensureDir(); err != nil {
@@ -162,7 +161,7 @@ func runDaemon(args []string) int {
 		return 1
 	}
 	defer lock.Close()
-	if syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB) != nil {
+	if lockFile(lock) != nil {
 		fmt.Println("rt daemon is already running")
 		return runURL()
 	}
@@ -182,6 +181,7 @@ func runDaemon(args []string) int {
 	d := &daemon{
 		token: token, terminal: *terminal, recent: loadRecent(),
 		sessions: map[string]*session{}, clients: map[*client]bool{},
+		quit: make(chan struct{}, 1),
 	}
 	go d.acceptWrappers(ln)
 
@@ -216,7 +216,10 @@ func runDaemon(args []string) int {
 	sig := make(chan os.Signal, 1)
 	signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
 	go func() {
-		<-sig
+		select {
+		case <-sig:
+		case <-d.quit:
+		}
 		ln.Close()
 		_ = os.Remove(sockPath())
 		_ = srv.Close()
@@ -251,7 +254,7 @@ func mustCIDR(s string) *net.IPNet {
 func tailscaleIP() net.IP {
 	ifaces, _ := net.Interfaces()
 	for _, ifc := range ifaces {
-		if ifc.Flags&net.FlagUp == 0 || !(strings.HasPrefix(ifc.Name, "utun") || strings.HasPrefix(ifc.Name, "tailscale")) {
+		if ifc.Flags&net.FlagUp == 0 || !tailscaleIface(ifc.Name) {
 			continue
 		}
 		addrs, _ := ifc.Addrs()
@@ -262,6 +265,11 @@ func tailscaleIP() net.IP {
 		}
 	}
 	return nil
+}
+
+// tailscaleIface: utunN on macOS, tailscale0 on Linux, "Tailscale" on Windows.
+func tailscaleIface(name string) bool {
+	return strings.HasPrefix(name, "utun") || strings.HasPrefix(strings.ToLower(name), "tailscale")
 }
 
 // tailnetOnly rejects anything that isn't from this laptop or a Tailscale peer.
@@ -428,6 +436,12 @@ func (d *daemon) handleWrapper(c net.Conn) {
 	switch hello.T {
 	case "notify":
 		d.notify(hello.ID, hello.Text)
+		return
+	case "stop":
+		select {
+		case d.quit <- struct{}{}:
+		default:
+		}
 		return
 	case "spawn":
 		res := Msg{T: "spawn_result"}

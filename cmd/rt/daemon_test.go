@@ -28,38 +28,10 @@ func TestTailnetOnly(t *testing.T) {
 	}
 }
 
-func TestJoinArgs(t *testing.T) {
-	cases := []struct {
-		in   []string
-		want string
-	}{
-		{[]string{"claude"}, "claude"},
-		{[]string{"npm i && npm run dev"}, "npm i && npm run dev"},
-		{[]string{"npm", "run", "dev"}, "npm run dev"},
-		{[]string{"sh", "-c", "echo hi; sleep 1"}, "sh -c 'echo hi; sleep 1'"},
-		{[]string{"echo", "it's"}, `echo 'it'\''s'`},
-	}
-	for _, c := range cases {
-		if got := joinArgs(c.in); got != c.want {
-			t.Errorf("joinArgs(%q) = %q, want %q", c.in, got, c.want)
+func TestTailscaleIface(t *testing.T) {
+	for name, want := range map[string]bool{"utun4": true, "tailscale0": true, "Tailscale": true, "Wi-Fi": false, "eth0": false, "en0": false} {
+		if tailscaleIface(name) != want {
+			t.Errorf("tailscaleIface(%q) != %v", name, want)
 		}
-	}
-}
-
-func TestQuoting(t *testing.T) {
-	if got := shQuote("/Users/me/my 'proj'"); got != `'/Users/me/my '\''proj'\'''` {
-		t.Errorf("shQuote: %s", got)
-	}
-	if got := asQuote(`cd '/a b' && rt echo "hi" \x`); got != `"cd '/a b' && rt echo \"hi\" \\x"` {
-		t.Errorf("asQuote: %s", got)
-	}
-}
-
-func TestProcessRunning(t *testing.T) {
-	if !processRunning("launchd") {
-		t.Error("launchd should always be running")
-	}
-	if processRunning("definitely-not-a-real-process") {
-		t.Error("unexpected match")
 	}
 }
